@@ -22,6 +22,7 @@ import { BROWSER, paths } from './config.js';
 import { verifyPin, pinMessage } from './approval-pin.js';
 import { pinStamp, realChromeConsented } from './real-chrome.js';
 import { luhnOk, PS_PROTECT, PS_UNPROTECT } from './wallet.js'; // P2 H4: + DPAPI scripts
+import { psEnv } from './os-key.js'; // Q1
 import { isReversibleClick, profileFacts, typedFields, TEST_IDENTITY } from './autonomy.js'; // P2 H4: + isReversibleClick
 import { readProfile } from './setup.js';
 import { vaultGet } from './vault.js';
@@ -188,7 +189,7 @@ function ordersKey(create: boolean): Buffer | null {
     try {
       const j = JSON.parse(raw) as { keystore?: string; data?: string };
       let hex = '';
-      if (j.keystore === 'dpapi') hex = execFileSync('powershell', [...PS, PS_UNPROTECT], { input: String(j.data ?? ''), encoding: 'utf8', windowsHide: true, timeout: 30_000 }).trim();
+      if (j.keystore === 'dpapi') hex = execFileSync('powershell', [...PS, PS_UNPROTECT], { input: String(j.data ?? ''), encoding: 'utf8', windowsHide: true, timeout: 30_000, env: psEnv() }).trim();
       else if (j.keystore === 'file') hex = String(j.data ?? '');
       const key = Buffer.from(hex, 'hex');
       if (key.length !== 32) return null;
@@ -202,7 +203,7 @@ function ordersKey(create: boolean): Buffer | null {
   const ks = process.platform === 'win32' && process.env.AUTOPILOT_WALLET_KEYSTORE !== 'file' ? 'dpapi' : 'file';
   let data = hex;
   try {
-    if (ks === 'dpapi') data = execFileSync('powershell', [...PS, PS_PROTECT], { input: hex, encoding: 'utf8', windowsHide: true, timeout: 30_000 }).trim();
+    if (ks === 'dpapi') data = execFileSync('powershell', [...PS, PS_PROTECT], { input: hex, encoding: 'utf8', windowsHide: true, timeout: 30_000, env: psEnv() }).trim();
   } catch { return null; }
   if (!/^[0-9a-f]+$/i.test(data)) return null;
   const text = JSON.stringify({ v: 1, keystore: ks, data });

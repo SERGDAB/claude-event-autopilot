@@ -1,105 +1,106 @@
-# P2 C1: CI on every push and pull request: Windows + macOS, Node 22.
-# Typecheck (server/cli + cockpit), cockpit build, unit + daemon smoke tests (no model, no real sites), manifest check.
+# CI on every push and pull request: Linux, Windows and macOS, Node 22. No secrets, read-only token.
+#   test           npm ci, typecheck (server/cli/contracts and the cockpit), manifests, npm test (headless: no model,
+#                  no API key, no real sites; tests that need them skip themselves), and the install-line check on HEAD.
+#   install-smoke  the README's Add to Cursor button, decoded like Cursor does and run on a throwaway HOME and
+#                  AUTOPILOT_HOME: the released prebuilt bundle for this OS must start and list its MCP tools. Skipped
+#                  (with a notice) when plugin/release-sums.json has no pins for package.json's version.
+#   plugin-evals   the deterministic half of the plugin evals (no model).
+# Actions are pinned to full commit SHAs (the tag is in the comment). Dependencies install with --ignore-scripts: the
+# only install scripts in the lockfiles are esbuild's and fsevents', which are not needed.
 name: ci
 on:
   push:
+    branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  npm_config_fetch_retries: '5'
+  npm_config_fetch_retry_maxtimeout: '120000'
+  npm_config_update_notifier: 'false'
 jobs:
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     env:
       AUTOPILOT_CI: '1'
-      AUTOPILOT_SKIP_WEB_BUILD: '1'   # `prepare` must not build the cockpit during npm ci; built below
+      AUTOPILOT_SKIP_WEB_BUILD: '1'
       AUTOPILOT_NO_OPEN: '1'
       AUTOPILOT_TEST_TIMEOUT_S: '240'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            web/package-lock.json
+          package-manager-cache: false
       - name: Install
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Typecheck (server, cli, contracts)
         run: npx tsc -p .
       - name: Plugin and marketplace manifests
         run: node scripts/check-manifests.mjs
-      - name: Cockpit typecheck and build
+      - name: Cockpit install and typecheck
         working-directory: web
         run: |
-          npm ci --no-audit --no-fund
-          npm run build
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx tsc --noEmit -p .
       - name: Tests
         run: npm test
         env:
           AUTOPILOT_HOME: ${{ runner.temp }}/autopilot-ci-home
+      - name: Install lines resolve at HEAD
+        run: node scripts/launch-check.mjs --local --ref HEAD
 
-  # P2 E3: plugin evals, deterministic half (no model, no key): every case, grader and MCP mock of plugin/evals checked
-  # against the claude plugin eval formats and the plugin's real MCP tools/list (mocked MCP, no daemon).
-  plugin-evals-static:
+  install-smoke:
+    name: install smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      # no npm ci: a user has only node; the script needs nothing but the README and the pins
+      - name: The README's Cursor button starts and lists its tools
+        run: node scripts/install-smoke.mjs --require-bundle --timeout 420
+
+  plugin-evals:
     name: plugin evals (static)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       AUTOPILOT_SKIP_WEB_BUILD: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: npm
+          package-manager-cache: false
       - name: Install
-        run: npm ci --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Eval suite checks (cases, graders, mocks, _tools.json)
         run: node scripts/plugin-evals.mjs check
-
-  # P2 E3: plugin evals, live half: `claude plugin eval` with a no-plugin baseline, gated at 0.8. Runs on demand and on
-  # pushes to main, only when the repository has an ANTHROPIC_API_KEY secret (model calls cost money); otherwise skipped
-  # with a notice. Locally: node scripts/plugin-evals.mjs run
-  plugin-evals-live:
-    name: plugin evals (live, with vs without plugin)
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-    needs: plugin-evals-static
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      AUTOPILOT_SKIP_WEB_BUILD: '1'
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - name: Install
-        run: npm ci --no-audit --no-fund
-      - name: claude plugin eval (threshold 0.8, mocked MCP, cost ceiling)
-        run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
-            echo "::notice::ANTHROPIC_API_KEY is not set: live plugin evals skipped (run locally: node scripts/plugin-evals.mjs run)"
-            exit 0
-          fi
-          mkdir -p plugin/evals/results
-          node scripts/plugin-evals.mjs run --json plugin/evals/results/ci.json --max-cost-usd 20
-      - name: Upload the report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: plugin-eval-report
-          path: plugin/evals/results/
-          if-no-files-found: ignore

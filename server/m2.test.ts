@@ -165,7 +165,7 @@ function launch(env: Record<string, string> = {}) {
   fs.writeFileSync(path.join(codexCfg, 'package.json'), '{}');
   fs.writeFileSync(path.join(home, 'package.json'), '{}');
   const g = (cwd: string, extra: Record<string, string> = {}) => projectDirGuess({ AUTOPILOT_START_CWD: cwd, ...extra } as NodeJS.ProcessEnv, home, root);
-  check('project dir: a project folder (package.json) is used', g(proj) === path.resolve(proj));
+  check('project dir: a project folder (package.json) is used', g(proj) === fs.realpathSync.native(proj), g(proj)); // Q1: real path (8.3 temp names on CI)
   check('project dir: the home folder, a drive root, a folder without .git/package.json: none',
     g(home) === undefined && g(path.parse(home).root) === undefined && g(bare) === undefined);
   check('project dir: the plugin folder (Codex starts servers there), an agent config folder, Autopilot\'s home: none',
@@ -175,7 +175,7 @@ function launch(env: Record<string, string> = {}) {
   fs.symlinkSync(root, link, process.platform === 'win32' ? 'junction' : 'dir');
   check('project dir: the plugin folder reached through a junction is still excluded', g(link) === undefined, g(link));
   fs.writeFileSync(path.join(bare, 'pyproject.toml'), '');
-  check('project dir: other project markers count too (pyproject.toml)', g(bare) === path.resolve(bare));
+  check('project dir: other project markers count too (pyproject.toml)', g(bare) === fs.realpathSync.native(bare), g(bare));
 }
 
 // ---------- 5. hand-off text when the client cannot show the approval (Codex exec, Cursor)

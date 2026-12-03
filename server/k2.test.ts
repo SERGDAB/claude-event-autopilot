@@ -75,7 +75,10 @@ const tag: string = links.tagFrom(pkg);
   const rel = spawnSync(process.execPath, [path.join(root, 'scripts', 'release.mjs'), '--json'], { cwd: root, encoding: 'utf8', windowsHide: true, timeout: 180_000 });
   let rj: any = null;
   try { rj = JSON.parse(rel.stdout.trim().split('\n').pop()!); } catch { /* below */ }
-  check('release.mjs: the checkout passes the release checks (warnings allowed)', rel.status === 0 && rj?.ok === true && rj?.tag === tag, rel.stdout.slice(-800) + rel.stderr.slice(-400));
+  // P2 Q1: a checkout that already has this version's tag (a clone of the released repository, a CI run on the tag
+  // push) is past the release: the only allowed problem then is "tag already exists"
+  const released = rj?.ok === false && rj?.tag === tag && Array.isArray(rj.problems) && rj.problems.length > 0 && rj.problems.every((p: string) => /^tag \S+ already exists here/.test(p));
+  check('release.mjs: the checkout passes the release checks (warnings allowed)', (rel.status === 0 && rj?.ok === true && rj?.tag === tag) || released, rel.stdout.slice(-800) + rel.stderr.slice(-400));
   const src = fs.readFileSync(path.join(root, 'scripts', 'release.mjs'), 'utf8');
   check('release.mjs never pushes or talks to a remote', !/['"]push['"]\s*[,\]]/.test(src) && !/ls-remote|fetch\(/.test(src) && /git push origin/.test(src));
 

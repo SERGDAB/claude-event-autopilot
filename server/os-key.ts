@@ -12,6 +12,17 @@ export const PS = ['-NoProfile', '-NonInteractive', '-Command'];
 export const PS_PROTECT = '$i=[Console]::In.ReadToEnd().Trim(); $s=ConvertTo-SecureString -String $i -AsPlainText -Force; [Console]::Out.Write((ConvertFrom-SecureString -SecureString $s))';
 export const PS_UNPROTECT = '$i=[Console]::In.ReadToEnd().Trim(); $s=ConvertTo-SecureString -String $i; $b=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($s); try { [Console]::Out.Write([Runtime.InteropServices.Marshal]::PtrToStringBSTR($b)) } finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }';
 
+/**
+ * Q1: the environment for the Windows PowerShell 5.1 child. A parent started from PowerShell 7 (pwsh; also the GitHub
+ * Windows runner) leaves PSModulePath pointing at pwsh's modules, and 5.1 then cannot load Microsoft.PowerShell.Security
+ * (ConvertTo-SecureString not found). Without PSModulePath, 5.1 uses its own default module folders.
+ */
+export function psEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const [k, v] of Object.entries(env)) if (k.toLowerCase() !== 'psmodulepath') out[k] = v;
+  return out;
+}
+
 export type OsKeystore = 'dpapi' | 'keychain' | 'file';
 /** `service`: the keychain item it lives in (per Autopilot home, so two homes never overwrite each other's key). */
 export type KeyRef = { keystore: OsKeystore; wrappedKey?: string; service?: string };
@@ -27,7 +38,7 @@ export function defaultOsKeystore(): OsKeystore {
 }
 
 const run = (cmd: string, args: string[], input: string) =>
-  execFileSync(cmd, args, { input, encoding: 'utf8', windowsHide: true, timeout: 30_000, stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+  execFileSync(cmd, args, { input, encoding: 'utf8', windowsHide: true, timeout: 30_000, stdio: ['pipe', 'pipe', 'pipe'], ...(cmd === 'powershell' ? { env: psEnv() } : {}) }).trim(); // Q1: psEnv
 
 const cache = new Map<string, Buffer>();
 

@@ -131,7 +131,7 @@ function defaultKeystore(): Keystore {
 
 function run(cmd: string, args: string[], input: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    const child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, ...(cmd === 'powershell' ? { env: psEnv() } : {}) }); // Q1: psEnv
     let out = '';
     let err = '';
     child.stdout.on('data', (d: Buffer) => { out += d.toString('utf8'); });
@@ -142,7 +142,7 @@ function run(cmd: string, args: string[], input: string): Promise<string> {
   });
 }
 
-import { PS, PS_PROTECT, PS_UNPROTECT } from './os-key.js'; // P2 K1: shared with the vault
+import { PS, PS_PROTECT, PS_UNPROTECT, psEnv } from './os-key.js'; // P2 K1: shared with the vault
 export { PS_PROTECT, PS_UNPROTECT };
 const KC_ACCOUNT = 'autopilot';
 const KC_SERVICE = 'autopilot-wallet-key';
