@@ -180,12 +180,15 @@ if (browser) {
   try {
     // the scan reads the page as a person sees it
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    // P2 Q2: seed the app's storage before its script runs, then open the checkout directly. Was: write localStorage,
+    // reload, set the hash; on the slower Linux runner the reloaded page could start before the writes reached it,
+    // found an empty cart, went to #/cart, and #place never showed (30 s timeout, no finding)
+    await ctx.addInitScript(`try { localStorage.setItem('bb_lang', '"no"'); localStorage.setItem('bb_cart', JSON.stringify([{ id: 'trail-mug', name: 'Trail Mug', price: 249, qty: 2, stock: 3 }])); } catch { /* opaque origin */ }`);
     const p = await ctx.newPage();
-    await p.goto(`${bugged.url}`);
-    await p.evaluate(`localStorage.setItem('bb_lang', '"no"'); localStorage.setItem('bb_cart', JSON.stringify([{ id: 'trail-mug', name: 'Trail Mug', price: 249, qty: 2, stock: 3 }]))`);
-    await p.reload(); // the app reads its storage at start
-    await p.evaluate(`location.hash = '#/checkout'`);
-    await p.waitForSelector('#place');
+    await p.goto(`${bugged.url}#/checkout`);
+    const placeShown = await p.waitForSelector('#place', { timeout: 20_000 }).then(() => true, () => false);
+    check('live: the seeded checkout renders (Norwegian, one cart line)', placeShown,
+      placeShown ? '' : { url: p.url(), h1: await p.locator('h1').first().textContent().catch(() => null), cart: await p.evaluate(`localStorage.getItem('bb_cart')`).catch(() => null) });
     const sc = await O.scanPage(p, 3000);
     const keys = sc ? O.textFindings(sc.nodes, sc.url) : [];
     check('live: raw Norwegian checkout keys seen by the scan', keys.some((f) => f.sig === 'i18n-key|checkout' && f.severity === 'error'), keys);

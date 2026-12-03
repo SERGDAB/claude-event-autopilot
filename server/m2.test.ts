@@ -62,6 +62,11 @@ export async function startMcp(transport: any, opts: any) {
 }
 `);
 
+// P2 Q2: compare real paths: process.cwd() is the real path (macOS: /private/var/... for a /var/... temp folder);
+// case only folds where the file system does (Windows, macOS)
+const realDir = (p: string) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
+const sameDir = (a: string, b: string) => { const fold = (s: string) => process.platform === 'win32' || process.platform === 'darwin' ? s.toLowerCase() : s; return fold(realDir(a)) === fold(realDir(b)); };
+
 type Msg = { id?: number; result?: any; error?: any; method?: string; params?: any };
 function launch(env: Record<string, string> = {}) {
   const log = path.join(tmp, `calls-${Math.random().toString(36).slice(2)}.log`);
@@ -106,7 +111,7 @@ function launch(env: Record<string, string> = {}) {
   check('a call made before the handover is queued, then run by the real server once (with its queue time)',
     body.ran === 'hands_start' && body.queuedMs > 200 && L.ran().length === 1, { body, ran: L.ran() });
   check('the server does not run with the plugin folder as cwd; the start cwd is passed on',
-    path.resolve(body.cwd ?? '').toLowerCase() !== path.resolve(fake).toLowerCase() && path.resolve(body.startCwd ?? '').toLowerCase() === path.resolve(fake).toLowerCase(), body);
+    sameDir(body.cwd ?? '', fake) === false && sameDir(body.startCwd ?? '', fake) === true, body);
   L.send({ id: 4, method: 'tools/call', params: { name: 'browser_snapshot', arguments: {} } });
   const r4 = await L.reply(4);
   check('after the handover calls go straight to the server', !!r4 && JSON.parse(r4.result.content[0].text).queuedMs === null, r4);

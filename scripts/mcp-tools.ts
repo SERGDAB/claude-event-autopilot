@@ -42,7 +42,10 @@ export async function liveToolList(): Promise<{ instructions: string; tools: unk
 
 export const render = (j: { instructions: string; tools: unknown[] }) => `${JSON.stringify(j, null, 1)}\n`;
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// P2 Q2: compare real paths: on macOS /var is a symlink to /private/var, so a plain compare missed when run from a temp
+// folder and the script silently did nothing (exit 0, no output; found by CI on macOS)
+const realOrSame = (p: string) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+if (process.argv[1] && realOrSame(process.argv[1]) === realOrSame(fileURLToPath(import.meta.url))) {
   const next = render(await liveToolList());
   if (process.argv.includes('--check')) {
     const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n') : '';

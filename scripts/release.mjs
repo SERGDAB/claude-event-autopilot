@@ -109,7 +109,10 @@ export async function checks({ forTag = false } = {}) {
   return { ok: p.length === 0, tag, version, problems: p, warnings };
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// P2 Q2: compare real paths: on macOS /var is a symlink to /private/var, so a plain compare missed when run from a temp
+// folder and the script silently did nothing (exit 0, no output; found by CI on macOS)
+const realOrSame = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+const isMain = process.argv[1] && realOrSame(process.argv[1]) === realOrSame(fileURLToPath(import.meta.url));
 if (isMain) {
   const out = (j, text) => { if (argv.includes('--json')) console.log(JSON.stringify(j)); else console.log(text); };
   const setTo = opt('--set-version');

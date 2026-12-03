@@ -85,7 +85,10 @@ export function archiveFor(app, nm, quality = 9) {
   return lib.packArchive(entries, { quality });
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+// P2 Q2: compare real paths: on macOS /var is a symlink to /private/var, so a plain compare missed when run from a temp
+// folder and the script silently did nothing (exit 0, no output; found by CI on macOS)
+const realOrSame = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+const isMain = process.argv[1] && realOrSame(process.argv[1]) === realOrSame(fileURLToPath(import.meta.url));
 if (isMain) {
   const argv = process.argv.slice(2);
   const opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
@@ -121,7 +124,7 @@ if (isMain) {
   const bootFile = lib.bootName(tag);
   const bootSrc = fs.readFileSync(path.join(app, 'plugin', 'bin', 'bundle-lib.mjs'), 'utf8') // the commit's copy (LF), not the checkout's
     + `\n// P2 N1: the release pins, appended by scripts/build-bundles.mjs\nconst PINS = ${JSON.stringify(pins)};\n`
-    + 'await bootMain(PINS, { argv: process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) ? process.argv.slice(2) : process.argv.slice(1) });\n';
+    + 'await bootMain(PINS, { argv: (() => { const r = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } }; return !!process.argv[1] && r(process.argv[1]) === r(fileURLToPath(import.meta.url)); })() /* P2 Q2: real paths (macOS /var -> /private/var) */ ? process.argv.slice(2) : process.argv.slice(1) });\n';
   fs.writeFileSync(path.join(out, bootFile), bootSrc);
   pins.boot = { file: bootFile, sha256: lib.sha256(Buffer.from(bootSrc)) };
   fs.writeFileSync(path.join(root, ...lib.PINS_REL.split('/')), JSON.stringify(pins, null, 2) + '\n');

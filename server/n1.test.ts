@@ -240,7 +240,7 @@ function mcp(cmd: string, args: string[], env: Record<string, string | undefined
 
 // ---------- boot route (Cursor button / node -e line): loader -> boot file -> bundle, over a local HTTP server ----------
 const bootSrc = fs.readFileSync(path.join(root, 'plugin', 'bin', 'bundle-lib.mjs'), 'utf8')
-  + `\nconst PINS = ${JSON.stringify(pins)};\nawait bootMain(PINS, { argv: process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) ? process.argv.slice(2) : process.argv.slice(1) });\n`;
+  + `\nconst PINS = ${JSON.stringify(pins)};\nawait bootMain(PINS, { argv: (() => { const r = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } }; return !!process.argv[1] && r(process.argv[1]) === r(fileURLToPath(import.meta.url)); })() /* P2 Q2: real paths (macOS /var -> /private/var) */ ? process.argv.slice(2) : process.argv.slice(1) });\n`;
 const bootFile = lib.bootName(tag);
 fs.writeFileSync(path.join(assets, bootFile), bootSrc);
 const bootSha = lib.sha256(Buffer.from(bootSrc));

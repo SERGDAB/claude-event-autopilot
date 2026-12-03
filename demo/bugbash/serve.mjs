@@ -218,7 +218,10 @@ const server = http.createServer((req, res) => {
   res.end(resolveBugs(src, bugs));
 });
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// P2 Q2: compare real paths: on macOS /var is a symlink to /private/var, so a plain compare missed when run from a temp
+// folder and the script silently did nothing (exit 0, no output; found by CI on macOS)
+const realOrSame = (p) => { try { return fs.realpathSync(p); } catch { return path.resolve(p); } };
+if (process.argv[1] && realOrSame(process.argv[1]) === realOrSame(fileURLToPath(import.meta.url))) {
   const PARENT = Number(process.env.BENCH_PARENT_PID || 0);
   if (PARENT) setInterval(() => { try { process.kill(PARENT, 0); } catch (e) { if (e.code !== 'EPERM') process.exit(0); } }, 3000).unref();
   server.listen(port, '127.0.0.1', () => console.log(`bug-bash app on http://bugbash.localhost:${port}/ (${bugs.size} seeded bugs on${TOKEN ? '; bench control on' : ''})`));

@@ -173,7 +173,16 @@ if (tarball && fs.existsSync(tarball)) {
   const readme = fs.readFileSync(path.join(copy, 'README.md'), 'utf8');
   check('--repo someone/autopilot: lines, manifests and docs move; --check passes',
     mv.status === 0 && chk.status === 0 && readme.includes('/plugin marketplace add someone/autopilot') && !readme.includes(links.slugFrom(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))) + '#') /* P2 P1: the current repo, whatever it is */
-      && JSON.parse(fs.readFileSync(path.join(copy, '.codex-plugin', 'plugin.json'), 'utf8')).repository === 'https://github.com/someone/autopilot', mv.stderr + chk.stderr);
+      && JSON.parse(fs.readFileSync(path.join(copy, '.codex-plugin', 'plugin.json'), 'utf8')).repository === 'https://github.com/someone/autopilot', { mv: mv.stdout.slice(-300) + mv.stderr, chk: chk.stdout.slice(-300) + chk.stderr });
+  // P2 Q2: run through a linked folder (macOS: /var -> /private/var): the script must still see itself as the main
+  // module and act, not exit 0 having done nothing
+  const linked = path.join(tmp, 'slugmove-link');
+  let linkMade = true;
+  try { fs.symlinkSync(copy, linked, 'junction'); } catch { linkMade = false; }
+  if (linkMade) {
+    const lr = run([path.join(linked, 'scripts', 'install-links.mjs'), '--check']);
+    check('a script started through a linked folder still runs (real-path main check)', lr.status === 0 && /install lines are current/.test(lr.stdout), lr.stdout.slice(-300) + lr.stderr);
+  }
 } else {
   check('npm pack produced a tarball (needed for the packed-copy tests)', false);
 }
