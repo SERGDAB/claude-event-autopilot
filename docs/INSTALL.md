@@ -5,7 +5,10 @@
 One line per agent, straight from GitHub: no clone, no global npm install. Every route installs the same thing: the
 Autopilot MCP server (its launcher answers at once and gets its runtime by itself on first use) and the `autopilot`
 skill. You need Node.js 20+ (with npm) and Chrome or Edge (Autopilot uses yours; it downloads no browser).
-On first use it installs its runtime with npm (about 30-60 s).
+The runtime comes prebuilt with the release: one download for your platform (about 10 MB), checked against
+the SHA-256 pinned in this release (`plugin/release-sums.json`) before anything is unpacked: no npm install. If it
+cannot be downloaded (offline, a proxy), Autopilot installs it with npm instead (about
+30-60 s). An archive that does not match its pinned hash is refused.
 
 **Every line pins release `v0.1.0`** (a git tag of `SERGDAB/claude-event-autopilot`), never whatever the default branch holds that day.
 A tag can only be moved by someone with push rights to the repository, and release tags are protected against moves.
@@ -76,8 +79,15 @@ What is proven: the server this config starts runs a sign-up check and a dry-run
 scripted MCP client over stdio (docs/bench/2026-12-03-m2-agents/). A run inside the Cursor app (or `cursor agent`) with a model is
 still to do.
 
-One click instead: [Add to Cursor](https://cursor.com/en/install-mcp?name=autopilot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIi0taWdub3JlLXNjcmlwdHMiLCJnaXRodWI6U0VSR0RBQi9jbGF1ZGUtZXZlbnQtYXV0b3BpbG90I3YwLjEuMCIsIm1jcCJdfQ%3D%3D) (or the deeplink
-`cursor://anysphere.cursor-deeplink/mcp/install?name=autopilot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIi0taWdub3JlLXNjcmlwdHMiLCJnaXRodWI6U0VSR0RBQi9jbGF1ZGUtZXZlbnQtYXV0b3BpbG90I3YwLjEuMCIsIm1jcCJdfQ%3D%3D`). It adds an MCP server that runs `npx -y --ignore-scripts github:SERGDAB/claude-event-autopilot#v0.1.0 mcp` on every start: no install step, but
+One click instead: [Add to Cursor](https://cursor.com/en/install-mcp?name=autopilot&config=eyJjb21tYW5kIjoibm9kZSIsImFyZ3MiOlsiLWUiLCJjb25zdCBmPXJlcXVpcmUoJ2ZzJykscD1yZXF1aXJlKCdwYXRoJyksYz1yZXF1aXJlKCdjcnlwdG8nKSxlPXByb2Nlc3MuZW52LEg9ZS5BVVRPUElMT1RfSE9NRXx8cC5qb2luKHJlcXVpcmUoJ29zJykuaG9tZWRpcigpLCcuYXV0b3BpbG90JyksUz0nZDA4YzEyYzNiZWM1NmQ4ZDNkYzhiMDI4ODE3MTMxOTQ2YjhiNzQ2MGU3OTk1NTg5YmEwNmMwYzA4Zjc0ZWY2ZicsQj1wLmpvaW4oSCwnYm9vdCcsUysnLm1qcycpLGg9Yj0%2BYy5jcmVhdGVIYXNoKCdzaGEyNTYnKS51cGRhdGUoYikuZGlnZXN0KCdoZXgnKSxVPWUuQVVUT1BJTE9UX0JVTkRMRV9CQVNFPyhlLkFVVE9QSUxPVF9CVU5ETEVfQkFTRS5lbmRzV2l0aCgnLycpP2UuQVVUT1BJTE9UX0JVTkRMRV9CQVNFOmUuQVVUT1BJTE9UX0JVTkRMRV9CQVNFKycvJykrJ2F1dG9waWxvdC12MC4xLjAtYm9vdC5tanMnOidodHRwczovL2dpdGh1Yi5jb20vU0VSR0RBQi9jbGF1ZGUtZXZlbnQtYXV0b3BpbG90L3JlbGVhc2VzL2Rvd25sb2FkL3YwLjEuMC9hdXRvcGlsb3QtdjAuMS4wLWJvb3QubWpzJzsoYXN5bmMoKT0%2Be2xldCBiPW51bGw7dHJ5e2I9Zi5yZWFkRmlsZVN5bmMoQil9Y2F0Y2goeCl7fWlmKChiP2goYik9PVM6ZmFsc2UpPT1mYWxzZSl7bGV0IHI7dHJ5e3I9YXdhaXQgZmV0Y2goVSx7c2lnbmFsOkFib3J0U2lnbmFsLnRpbWVvdXQoMzAwMDApfSk7aWYoci5vaz09ZmFsc2UpdGhyb3cgRXJyb3IoJ0hUVFAgJytyLnN0YXR1cyk7Yj1CdWZmZXIuZnJvbShhd2FpdCByLmFycmF5QnVmZmVyKCkpfWNhdGNoKHgpe2NvbnNvbGUuZXJyb3IoJ1thdXRvcGlsb3RdIGNvdWxkIG5vdCBmZXRjaCB0aGUgYm9vdCBmaWxlICgnK3gubWVzc2FnZSsnKSwgZmFsbGluZyBiYWNrIHRvIG5weCcpO3Byb2Nlc3MuZXhpdChyZXF1aXJlKCdjaGlsZF9wcm9jZXNzJykuc3Bhd25TeW5jKHByb2Nlc3MucGxhdGZvcm09PSd3aW4zMic%2FJ25weC5jbWQnOiducHgnLFsnLXknLCctLWlnbm9yZS1zY3JpcHRzJywnZ2l0aHViOlNFUkdEQUIvY2xhdWRlLWV2ZW50LWF1dG9waWxvdCN2MC4xLjAnXS5jb25jYXQocHJvY2Vzcy5hcmd2Lmxlbmd0aD4xP3Byb2Nlc3MuYXJndi5zbGljZSgxKTpbJ21jcCddKS5tYXAoYT0%2BcHJvY2Vzcy5wbGF0Zm9ybT09J3dpbjMyJyYmL1sgJnw8Pl4oKV0vLnRlc3QoYSk%2FU3RyaW5nLmZyb21DaGFyQ29kZSgzNCkrYStTdHJpbmcuZnJvbUNoYXJDb2RlKDM0KTphKSx7c3RkaW86J2luaGVyaXQnLHNoZWxsOnByb2Nlc3MucGxhdGZvcm09PSd3aW4zMid9KS5zdGF0dXM%2FPzEpfWlmKChoKGIpPT1TKT09ZmFsc2Upe2NvbnNvbGUuZXJyb3IoJ1thdXRvcGlsb3RdIHRoZSBib290IGZpbGUgZG9lcyBub3QgbWF0Y2ggaXRzIHBpbm5lZCBTSEEtMjU2OiByZWZ1c2VkJyk7cHJvY2Vzcy5leGl0KDEpfWYubWtkaXJTeW5jKHAuZGlybmFtZShCKSx7cmVjdXJzaXZlOnRydWV9KTtmLndyaXRlRmlsZVN5bmMoQisnLicrcHJvY2Vzcy5waWQsYik7Zi5yZW5hbWVTeW5jKEIrJy4nK3Byb2Nlc3MucGlkLEIpfWF3YWl0IGltcG9ydChyZXF1aXJlKCd1cmwnKS5wYXRoVG9GaWxlVVJMKEIpLmhyZWYpfSkoKS5jYXRjaCh4PT57Y29uc29sZS5lcnJvcignW2F1dG9waWxvdF0gJysoeCYmeC5zdGFja3x8eCkpO3Byb2Nlc3MuZXhpdCgxKX0pIl19) (the deeplink form is printed by
+`node scripts/install-links.mjs --print`). It adds an MCP server that runs a short `node -e` loader, no npx and no
+npm: the loader downloads this release's boot file and checks it against the SHA-256 written into the button; the boot
+file downloads the runtime bundle for your platform, checks it against its own pinned SHA-256, unpacks it to
+`~/.autopilot/app/<version>-<hash>/` and starts. First start: a few seconds on a fast connection; later starts are
+local. If the download fails it falls back to `npx -y --ignore-scripts github:SERGDAB/claude-event-autopilot#v0.1.0 mcp` (the slow route below); a
+file that does not match its hash stops it. The button opens cursor.com, which then hands the link to Cursor.
+
+Without release bundles (older releases) the button runs npx instead: [Add to Cursor](https://cursor.com/en/install-mcp?name=autopilot&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIi0taWdub3JlLXNjcmlwdHMiLCJnaXRodWI6U0VSR0RBQi9jbGF1ZGUtZXZlbnQtYXV0b3BpbG90I3YwLjEuMCIsIm1jcCJdfQ%3D%3D). It adds an MCP server that runs `npx -y --ignore-scripts github:SERGDAB/claude-event-autopilot#v0.1.0 mcp` on every start: no install step, but
 every start goes through npx, which fetches the repository first (no dependencies: about 15-40 s of npm on Windows),
 and the first start also gets the runtime (the prebuilt bundle in seconds, or about a minute of npm without one; if
 Cursor shows the server as failed, press refresh in Settings, MCP). It then runs from the same copy in `~/.autopilot/app` as the line above, which
@@ -118,6 +128,19 @@ packages are listed as devDependencies on purpose), so npx downloads the reposit
 else; `--ignore-scripts` keeps it that way. The installer is plain JavaScript until it has made the app copy; the
 runtime then comes from the prebuilt bundle (SHA-256 pinned in the release) or, without one, from Autopilot's own
 lockfile (`npm ci --ignore-scripts`: exact versions, no install scripts, no TypeScript or type packages).
+
+### Fastest: straight from the release bundle (no npx, no npm)
+
+The same installer without npx: this line fetches the release's boot file (SHA-256 checked), which downloads the
+prebuilt bundle for your platform (SHA-256 checked), unpacks it to `~/.autopilot/app/` and runs `install` from there.
+The same text works in bash, zsh, PowerShell and cmd. Add `--target cursor` (or any option above) after `install`.
+
+```
+node -e "const f=require('fs'),p=require('path'),c=require('crypto'),e=process.env,H=e.AUTOPILOT_HOME||p.join(require('os').homedir(),'.autopilot'),S='d08c12c3bec56d8d3dc8b028817131946b8b7460e7995589ba06c0c08f74ef6f',B=p.join(H,'boot',S+'.mjs'),h=b=>c.createHash('sha256').update(b).digest('hex'),U=e.AUTOPILOT_BUNDLE_BASE?(e.AUTOPILOT_BUNDLE_BASE.endsWith('/')?e.AUTOPILOT_BUNDLE_BASE:e.AUTOPILOT_BUNDLE_BASE+'/')+'autopilot-v0.1.0-boot.mjs':'https://github.com/SERGDAB/claude-event-autopilot/releases/download/v0.1.0/autopilot-v0.1.0-boot.mjs';(async()=>{let b=null;try{b=f.readFileSync(B)}catch(x){}if((b?h(b)==S:false)==false){let r;try{r=await fetch(U,{signal:AbortSignal.timeout(30000)});if(r.ok==false)throw Error('HTTP '+r.status);b=Buffer.from(await r.arrayBuffer())}catch(x){console.error('[autopilot] could not fetch the boot file ('+x.message+'), falling back to npx');process.exit(require('child_process').spawnSync(process.platform=='win32'?'npx.cmd':'npx',['-y','--ignore-scripts','github:SERGDAB/claude-event-autopilot#v0.1.0'].concat(process.argv.length>1?process.argv.slice(1):['mcp']).map(a=>process.platform=='win32'&&/[ &|<>^()]/.test(a)?String.fromCharCode(34)+a+String.fromCharCode(34):a),{stdio:'inherit',shell:process.platform=='win32'}).status??1)}if((h(b)==S)==false){console.error('[autopilot] the boot file does not match its pinned SHA-256: refused');process.exit(1)}f.mkdirSync(p.dirname(B),{recursive:true});f.writeFileSync(B+'.'+process.pid,b);f.renameSync(B+'.'+process.pid,B)}await import(require('url').pathToFileURL(B).href)})().catch(x=>{console.error('[autopilot] '+(x&&x.stack||x));process.exit(1)})" install
+```
+
+The npx lines above get the same result with one extra step: npx first downloads the repository (no dependencies: the
+package declares none), then the runtime comes from the same bundle.
 
 ## Skills only (skills.sh)
 
