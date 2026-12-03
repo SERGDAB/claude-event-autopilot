@@ -1,0 +1,81 @@
+{
+  "name": "autopilot",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Hands on the web for coding agents: a gated real browser with a vault, a purchase PIN, an inbox per site and learned replay.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SERGDAB/claude-event-autopilot.git"
+  },
+  "private": true,
+  "type": "module",
+  "bin": {
+    "autopilot": "bin/autopilot.mjs"
+  },
+  "files": [
+    "bin/",
+    "cli/",
+    "server/",
+    "!server/*.test.ts",
+    "!server/**/*.test.ts",
+    "contracts/events.ts",
+    "contracts/flow.ts",
+    "contracts/outcome.ts",
+    "contracts/trajectory.ts",
+    "contracts/verdict.ts",
+    "operator-rules/",
+    "recipes/",
+    "skill/",
+    "web-dist/",
+    "scripts/build-web.mjs",
+    "demo/",
+    "!demo/story/",
+    "!demo/**/*.test.mjs",
+    "plugin/bin/",
+    "plugin/hooks/",
+    "plugin/skills/",
+    "plugin/.mcp.json",
+    "plugin/codex.mcp.json",
+    "plugin/runtime-lock.json",
+    "plugin/release-sums.json",
+    ".claude-plugin/",
+    ".codex-plugin/",
+    "scripts/prepare.mjs"
+  ],
+  "scripts": {
+    "spike": "tsx spike/spike.ts",
+    "claude": "node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude",
+    "server": "tsx server/index.ts",
+    "typecheck": "tsc -p .",
+    "test": "node scripts/test.mjs",
+    "eval": "node bin/autopilot.mjs eval demo adversarial",
+    "demo": "scripts/demo.sh",
+    "acceptance": "scripts/acceptance-a.sh",
+    "build:web": "node scripts/build-web.mjs --force",
+    "sync-lock": "node scripts/prepare.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.332",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@playwright/mcp": "0.0.86",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "commander": "^15.1.0",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "playwright-core": "1.66.0-alpha-2026-11-18",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "overrides": {},
+  "//devDependencies": "P2 N1: the runtime packages are devDependencies on purpose: npx and the Claude Code / Codex plugin installs then npm-install nothing, and the launcher fetches the prebuilt, SHA-256-pinned runtime bundle (or npm ci of plugin/bin/bootstrap-lib.mjs REQUIRED from the lockfile). A new runtime package goes here AND into REQUIRED. After npm install <pkg>: npm run sync-lock (plugin/runtime-lock.json; npm test and release.mjs check it).",
+  "//scripts": "P2 N1: no prepare/postinstall/install scripts: npm installs every dev package in its clone of a GitHub package when one exists (npx github:... took minutes). web/dist: the server falls back to web-dist/; npm run build:web rebuilds.",
+  "//overrides": "P2 N1: empty on purpose. Claude Code npm-installs a plugin that has package.json + package-lock.json (all of our devDependencies, over its 60 s limit) unless package.json uses npm overrides (code.claude.com/docs/en/plugins/loading.md). With it, plugin install takes ~2 s and the launcher fetches the pinned runtime bundle. Measured with Claude Code 2.1.332: 62 s -> 1.8 s."
+}

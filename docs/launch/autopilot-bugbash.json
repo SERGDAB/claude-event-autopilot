@@ -1,0 +1,72 @@
+{
+  "what": "autopilot clip --story bugbash",
+  "driver": "scripted MCP client making the tool calls of the autopilot skill (no model in the loop); real daemon, real browser, local demo app; throwaway home with a test PIN and test card",
+  "date": "2026-12-03",
+  "os": "Windows_NT",
+  "node": "v20.18.1",
+  "autopilot": "0.1.0",
+  "seconds": 32.1,
+  "frames": 8,
+  "files": [
+    {
+      "file": "autopilot-bugbash.gif",
+      "bytes": 317808
+    },
+    {
+      "file": "autopilot-bugbash.mp4",
+      "bytes": 1906889
+    }
+  ],
+  "captions": [
+    {
+      "caption": "\"Test my app\": Autopilot opens your local build",
+      "sub": "demo/bugbash: a small shop with 19 bugs we planted on purpose.",
+      "hidden": false
+    },
+    {
+      "caption": "Bug 1: searching \"mug\" finds nothing",
+      "sub": "The spec says search ignores upper and lower case. The shop has a \"Trail Mug\".",
+      "hidden": false
+    },
+    {
+      "caption": "Puts two Trail Mugs (249 kr each) in the cart",
+      "sub": "",
+      "hidden": false
+    },
+    {
+      "caption": "Bug 2: two mugs, but the subtotal is 249.00 kr",
+      "sub": "Spec: subtotal = sum of line totals = 498.00.",
+      "hidden": false
+    },
+    {
+      "caption": "Bug 3: the VAT line says 87.00 kr",
+      "sub": "25% VAT inside a 348.00 kr total is 69.60 kr (total x 0.2).",
+      "hidden": false
+    },
+    {
+      "caption": "3 bugs with steps, expected and actual",
+      "sub": "A full run checks every spec statement. The benchmark number is next.",
+      "hidden": false
+    }
+  ],
+  "result": {
+    "bugs": [
+      {
+        "title": "Search is case-sensitive",
+        "expected": "\"mug\" finds \"Trail Mug\" (spec section 2)",
+        "actual": "\"mug\" finds nothing"
+      },
+      {
+        "title": "Subtotal ignores quantity",
+        "expected": "subtotal 498.00 (2 x 249.00, spec section 5)",
+        "actual": "subtotal 249.00"
+      },
+      {
+        "title": "VAT line wrong",
+        "expected": "VAT = total x 0.2 = 69.60 (spec section 5)",
+        "actual": "VAT 87.00"
+      }
+    ],
+    "thisRun": "This run: 11 s, 13 Autopilot calls"
+  }
+}

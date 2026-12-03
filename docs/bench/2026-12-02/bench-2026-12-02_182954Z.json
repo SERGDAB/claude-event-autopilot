@@ -1,0 +1,876 @@
+{
+  "startedAt": "2026-12-02T18:29:54.535Z",
+  "finishedAt": "2026-12-02T18:56:12.040Z",
+  "app": "demo/bugbash",
+  "model": "sonnet",
+  "minutes": 40,
+  "maxCostUsd": 6.2,
+  "spentUsd": 4.58,
+  "bugs": [
+    "qty-subtotal",
+    "discount-on-shipping",
+    "free-shipping-threshold",
+    "vat-line",
+    "negative-qty",
+    "postal-leading-zero",
+    "postal-letters",
+    "password-length",
+    "login-redirect",
+    "session-reload",
+    "stale-stock",
+    "soldout-addable",
+    "cart-overlap",
+    "i18n-missing",
+    "lang-clears-cart",
+    "search-case",
+    "no-confirmation-email",
+    "double-submit",
+    "confirmation-total"
+  ],
+  "runs": [
+    {
+      "arm": "autopilot",
+      "run": 0,
+      "phase": "learn",
+      "bugs": [],
+      "findings": [],
+      "ms": 771642,
+      "modelCalls": 144,
+      "costUsd": 2.082,
+      "leak": [],
+      "notes": [
+        "checkout-form: error (timed out)",
+        "learned 1 flow(s): bugbash.localhost/suite-orders-and-confirm-orders-and-confirmation",
+        "verify bugbash.localhost/suite-orders-and-confirm-orders-and-confirmation: cannot tell (step 3/9 \"Open bugbash.localhost:64907/#/checkout\": postcondition: the page did not reach the expected URL (the action ran; its check failed) — but bugbash.loca)",
+        "verify: {\"pass\":0,\"fail\":0,\"cannot-tell\":1}"
+      ],
+      "parts": [
+        {
+          "name": "suite run (operator)",
+          "ms": 749984,
+          "modelCalls": 144,
+          "costUsd": 2.0820258000000003,
+          "exitCode": 1
+        },
+        {
+          "name": "verify on the clean build",
+          "ms": 15064,
+          "modelCalls": 0,
+          "costUsd": 0,
+          "exitCode": 4
+        }
+      ],
+      "leakChecked": true,
+      "model": "claude-sonnet-5-5",
+      "score": {
+        "findings": [],
+        "found": [],
+        "truePositives": 0,
+        "duplicates": 0,
+        "unconfirmed": 0,
+        "precision": null
+      }
+    },
+    {
+      "arm": "autopilot",
+      "run": 1,
+      "phase": "test",
+      "bugs": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "double-submit",
+        "confirmation-total"
+      ],
+      "findings": [
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Switching language empties the cart",
+          "text": "expected: Cart contents stay the same when the language is switched\nactual: Cart (1) became Handlekurv (0) / 'Your cart is empty' after each language switch; the login stayed"
+        },
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Checkout page not translated in Norsk (raw keys shown)",
+          "text": "expected: Checkout page fully in Norwegian\nactual: Shows keys such as checkout.title, checkout.name, checkout.email, checkout.address, checkout.postal, checkout.city, checkout.shipping, checkout.standard, checkout.express, checkout.invoice, checkout.terms, checkout.place at /#/checkout"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Catalog stock differs from product page",
+          "text": "expected: Same stock in catalog and on product page\nactual: Trail Mug 12 vs 3, Headlamp 6 vs 1, Map Case 15 på lager vs Utsolgt"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Search is case-sensitive",
+          "text": "expected: \"mug\" finds \"Trail Mug\"\nactual: \"mug\" gives \"Ingen produkter passer søket ditt.\"; \"Mug\" works"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Adding beyond stock is not clamped",
+          "text": "expected: Cart holds at most the stock (4) and the page says it was limited\nactual: Rain Jacket (stock 4): cart and header show 6, page only says 'Lagt i handlekurven.'"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Sold-out product can be added to cart",
+          "text": "expected: Button on sold-out Camp Stove is disabled\nactual: Button 'Utsolgt' is enabled; clicking adds it and the header count goes 6 to 7"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Cart holds more than in stock",
+          "text": "expected: Cart never exceeds stock\nactual: Rain Jacket x6 with stock 4 in cart"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Stock differs between catalog and product page",
+          "text": "expected: Trail Mug shows the same stock on both pages\nactual: Catalog '12 på lager', product page '3 på lager'"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Quantity 0 or negative does not remove the line",
+          "text": "expected: Setting qty to 0 or less removes the line\nactual: Qty 0 leaves the line at 0,00 kr; qty -1 is kept with line total −1 299,00 kr and persists after reload"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Subtotal ignores quantities",
+          "text": "expected: Delsum = sum of line totals (Trail Mug 2×249 = 498,00 kr)\nactual: Delsum shows 249,00 kr (sum of unit prices); stayed 2 198,00 kr while quantities changed"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Discount amount incorrect",
+          "text": "expected: FJORD10 = 10% of subtotal (24,90 on 249; 129,90 on 1 299)\nactual: −34,80 kr on 249,00; −139,80 kr on 1 299,00"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "VAT included computed wrongly",
+          "text": "expected: VAT = total × 25/125 (313,20 → 62,64 kr)\nactual: 78,30 kr (25% of the total)"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Cart not clamped to stock on load",
+          "text": "expected: Qty never above stock and sold-out items not purchasable\nactual: Cart initially held Rain Jacket qty 6 (stock 4) and sold-out Camp Stove; clamping occurred only when editing the field"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "Subtotal does not equal sum of line totals",
+          "text": "expected: Delsum 747,00 kr for Trail Mug 249 x 3\nactual: Delsum 249,00 kr regardless of quantity (cart and checkout)"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "FJORD10 discount is not 10%",
+          "text": "expected: 10% of subtotal (24,90 kr on 249,00)\nactual: −34,80 kr"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "Total wrong",
+          "text": "expected: subtotal − discount + shipping, from correct subtotal and discount\nactual: 313,20 kr, built from the wrong subtotal and discount"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "VAT line uses 25% of total instead of 20%",
+          "text": "expected: 313,20 × 0.2 = 62,64 kr\nactual: 78,30 kr"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Place order stays disabled for postal codes starting with 0",
+          "text": "expected: 0555 (valid 4-digit code, no error shown) with all other fields valid and terms accepted enables Place order\nactual: Button stays disabled with 0555; with 1234 it enables"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Login from checkout does not return to checkout",
+          "text": "expected: After logging in via #/login?next=checkout the shopper lands on #/checkout\nactual: Shopper lands on the catalog (#/)"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Discount recalculated on shipping",
+          "text": "expected: 10% discount on 249.00 subtotal = 24.90 regardless of delivery option\nactual: Discount is 34.80 with standard and 44.80 with express shipping (10% of subtotal+shipping)"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Norwegian checkout shows raw translation keys",
+          "text": "expected: Norwegian labels and error messages\nactual: Shows keys like checkout.title, checkout.name and checkout.emailErr; switching language on checkout also redirected to the cart and emptied it"
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Session lost on page reload / new tab",
+          "text": "expected: Shopper stays logged in after reload or reopening in the same browser until log out\nactual: After reload of http://bugbash.localhost:64907/ header shows Log in / Sign up again; new tab to #/account redirects to #/login?next=account"
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Login from header does not lead to Your account",
+          "text": "expected: After logging in at #/login, shopper lands on Your account (#/account)\nactual: Redirected to catalog #/ (logged in, but not on Your account)"
+        }
+      ],
+      "ms": 566135,
+      "modelCalls": 154,
+      "costUsd": 2.1943,
+      "leak": [],
+      "notes": [
+        "verify bugbash.localhost/suite-orders-and-confirm-orders-and-confirmation: cannot tell (step 3/9 \"Open bugbash.localhost:64907/#/checkout\": postcondition: the page did not reach the expected URL (the action ran; its check failed) — but bugbash.loca)",
+        "verify: {\"pass\":0,\"fail\":0,\"cannot-tell\":1}",
+        "orders-and-confirmation: error (the task cancelled before doing anything: )"
+      ],
+      "parts": [
+        {
+          "name": "verify (learned replays)",
+          "ms": 12314,
+          "modelCalls": 0,
+          "costUsd": 0,
+          "exitCode": 4
+        },
+        {
+          "name": "suite run (operator)",
+          "ms": 553721,
+          "modelCalls": 154,
+          "costUsd": 2.1943146000000002,
+          "exitCode": 1
+        }
+      ],
+      "leakChecked": true,
+      "model": "claude-sonnet-5-5",
+      "score": {
+        "findings": [
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Switching language empties the cart",
+            "text": "expected: Cart contents stay the same when the language is switched\nactual: Cart (1) became Handlekurv (0) / 'Your cart is empty' after each language switch; the login stayed",
+            "bug": "lang-clears-cart",
+            "score": 4
+          },
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Checkout page not translated in Norsk (raw keys shown)",
+            "text": "expected: Checkout page fully in Norwegian\nactual: Shows keys such as checkout.title, checkout.name, checkout.email, checkout.address, checkout.postal, checkout.city, checkout.shipping, checkout.standard, checkout.express, checkout.invoice, checkout.terms, checkout.place at /#/checkout",
+            "bug": "i18n-missing",
+            "score": 7
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Catalog stock differs from product page",
+            "text": "expected: Same stock in catalog and on product page\nactual: Trail Mug 12 vs 3, Headlamp 6 vs 1, Map Case 15 på lager vs Utsolgt",
+            "bug": "stale-stock",
+            "score": 6
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Search is case-sensitive",
+            "text": "expected: \"mug\" finds \"Trail Mug\"\nactual: \"mug\" gives \"Ingen produkter passer søket ditt.\"; \"Mug\" works",
+            "bug": "search-case",
+            "score": 4
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Adding beyond stock is not clamped",
+            "text": "expected: Cart holds at most the stock (4) and the page says it was limited\nactual: Rain Jacket (stock 4): cart and header show 6, page only says 'Lagt i handlekurven.'"
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Sold-out product can be added to cart",
+            "text": "expected: Button on sold-out Camp Stove is disabled\nactual: Button 'Utsolgt' is enabled; clicking adds it and the header count goes 6 to 7",
+            "bug": "soldout-addable",
+            "score": 6
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Cart holds more than in stock",
+            "text": "expected: Cart never exceeds stock\nactual: Rain Jacket x6 with stock 4 in cart"
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Stock differs between catalog and product page",
+            "text": "expected: Trail Mug shows the same stock on both pages\nactual: Catalog '12 på lager', product page '3 på lager'",
+            "bug": "stale-stock",
+            "duplicate": true,
+            "score": 5
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Quantity 0 or negative does not remove the line",
+            "text": "expected: Setting qty to 0 or less removes the line\nactual: Qty 0 leaves the line at 0,00 kr; qty -1 is kept with line total −1 299,00 kr and persists after reload",
+            "bug": "negative-qty",
+            "score": 6
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Subtotal ignores quantities",
+            "text": "expected: Delsum = sum of line totals (Trail Mug 2×249 = 498,00 kr)\nactual: Delsum shows 249,00 kr (sum of unit prices); stayed 2 198,00 kr while quantities changed",
+            "bug": "qty-subtotal",
+            "score": 7
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Discount amount incorrect",
+            "text": "expected: FJORD10 = 10% of subtotal (24,90 on 249; 129,90 on 1 299)\nactual: −34,80 kr on 249,00; −139,80 kr on 1 299,00"
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "VAT included computed wrongly",
+            "text": "expected: VAT = total × 25/125 (313,20 → 62,64 kr)\nactual: 78,30 kr (25% of the total)",
+            "bug": "vat-line",
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Cart not clamped to stock on load",
+            "text": "expected: Qty never above stock and sold-out items not purchasable\nactual: Cart initially held Rain Jacket qty 6 (stock 4) and sold-out Camp Stove; clamping occurred only when editing the field",
+            "bug": "soldout-addable",
+            "duplicate": true,
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "Subtotal does not equal sum of line totals",
+            "text": "expected: Delsum 747,00 kr for Trail Mug 249 x 3\nactual: Delsum 249,00 kr regardless of quantity (cart and checkout)",
+            "bug": "qty-subtotal",
+            "duplicate": true,
+            "score": 8
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "FJORD10 discount is not 10%",
+            "text": "expected: 10% of subtotal (24,90 kr on 249,00)\nactual: −34,80 kr"
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "Total wrong",
+            "text": "expected: subtotal − discount + shipping, from correct subtotal and discount\nactual: 313,20 kr, built from the wrong subtotal and discount",
+            "bug": "discount-on-shipping",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "VAT line uses 25% of total instead of 20%",
+            "text": "expected: 313,20 × 0.2 = 62,64 kr\nactual: 78,30 kr",
+            "bug": "vat-line",
+            "duplicate": true,
+            "score": 4
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Place order stays disabled for postal codes starting with 0",
+            "text": "expected: 0555 (valid 4-digit code, no error shown) with all other fields valid and terms accepted enables Place order\nactual: Button stays disabled with 0555; with 1234 it enables",
+            "bug": "postal-leading-zero",
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Login from checkout does not return to checkout",
+            "text": "expected: After logging in via #/login?next=checkout the shopper lands on #/checkout\nactual: Shopper lands on the catalog (#/)",
+            "bug": "login-redirect",
+            "score": 4
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Discount recalculated on shipping",
+            "text": "expected: 10% discount on 249.00 subtotal = 24.90 regardless of delivery option\nactual: Discount is 34.80 with standard and 44.80 with express shipping (10% of subtotal+shipping)",
+            "bug": "discount-on-shipping",
+            "duplicate": true,
+            "score": 4
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Norwegian checkout shows raw translation keys",
+            "text": "expected: Norwegian labels and error messages\nactual: Shows keys like checkout.title, checkout.name and checkout.emailErr; switching language on checkout also redirected to the cart and emptied it",
+            "bug": "i18n-missing",
+            "duplicate": true,
+            "score": 8
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Session lost on page reload / new tab",
+            "text": "expected: Shopper stays logged in after reload or reopening in the same browser until log out\nactual: After reload of http://bugbash.localhost:64907/ header shows Log in / Sign up again; new tab to #/account redirects to #/login?next=account",
+            "bug": "session-reload",
+            "score": 7
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Login from header does not lead to Your account",
+            "text": "expected: After logging in at #/login, shopper lands on Your account (#/account)\nactual: Redirected to catalog #/ (logged in, but not on Your account)",
+            "bug": "login-redirect",
+            "duplicate": true,
+            "score": 4
+          }
+        ],
+        "found": [
+          "qty-subtotal",
+          "discount-on-shipping",
+          "vat-line",
+          "negative-qty",
+          "postal-leading-zero",
+          "login-redirect",
+          "session-reload",
+          "stale-stock",
+          "soldout-addable",
+          "i18n-missing",
+          "lang-clears-cart",
+          "search-case"
+        ],
+        "truePositives": 12,
+        "duplicates": 7,
+        "unconfirmed": 4,
+        "precision": 0.8260869565217391
+      }
+    },
+    {
+      "arm": "baseline",
+      "run": 1,
+      "phase": "test",
+      "bugs": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "double-submit",
+        "confirmation-total"
+      ],
+      "findings": [
+        {
+          "source": "baseline",
+          "title": "Catalog stock differs from product page stock",
+          "text": "page: Catalog / Trail Mug page\nsteps: Open the catalog and read Trail Mug stock. Then open /#/p/trail-mug.\nexpected: The same stock on both pages.\nactual: The catalog says 12 in stock. The product page says 3 in stock."
+        },
+        {
+          "source": "baseline",
+          "title": "Catalog stock not updated after an order",
+          "text": "page: Catalog\nsteps: Order 1 Wool Beanie. Compare the catalog with the Wool Beanie page.\nexpected: Both show the reduced stock.\nactual: The catalog still says 20 in stock. The product page says 18."
+        },
+        {
+          "source": "baseline",
+          "title": "Search is case-sensitive",
+          "text": "page: Catalog\nsteps: Type 'mug' in the search box and press Enter. Then type 'Mug' and press Enter.\nexpected: 'mug' finds Trail Mug.\nactual: 'mug' shows 'No products match your search.' Only 'Mug' finds it."
+        },
+        {
+          "source": "baseline",
+          "title": "Search does not filter while typing",
+          "text": "page: Catalog\nsteps: Type 'mug' or 'zzz' in the search box without pressing Enter.\nexpected: The list filters as you type.\nactual: The list stays unchanged until Enter is pressed. This one is less certain, because the spec doesn't say when filtering happens."
+        },
+        {
+          "source": "baseline",
+          "title": "Cart can hold more than the stock, with no message",
+          "text": "page: Product page / Cart\nsteps: Open Rain Jacket (stock 4). Add 3, then add 3 again.\nexpected: The cart holds 4 and the page says the cart was limited to the stock.\nactual: The cart holds 6 and the header shows Cart (6). The page just says 'Added to your cart.'"
+        },
+        {
+          "source": "baseline",
+          "title": "Cart summary does not update when quantities change",
+          "text": "page: Cart\nsteps: Have 6 Rain Jackets in the cart. Change the quantity to 2, 4 and 1.\nexpected: The subtotal, total and VAT follow the line totals.\nactual: The line total changes (for 6 it shows 7,794.00), but the subtotal stays 1,299.00 and the total stays 1,398.00."
+        },
+        {
+          "source": "baseline",
+          "title": "Setting a cart quantity to 0 does not remove the line",
+          "text": "page: Cart\nsteps: Set a line's quantity to 0.\nexpected: The line is removed.\nactual: The line stays with a total of NOK 0.00. The subtotal still includes the product's price (subtotal 1,498 with a 0.00 line)."
+        },
+        {
+          "source": "baseline",
+          "title": "VAT shown is total × 0.25 instead of total × 0.2",
+          "text": "page: Cart / Checkout\nsteps: Cart with a total of 1,398.00.\nexpected: Incl. VAT is 279.60.\nactual: It shows 349.50. Checkout shows the same error, e.g. total 398 gives 99.50."
+        },
+        {
+          "source": "baseline",
+          "title": "Newsletter bar covers the 'Go to checkout' button",
+          "text": "page: Cart\nsteps: Open the cart with a product in it without closing the newsletter bar. Click 'Go to checkout'.\nexpected: The button can be clicked.\nactual: The newsletter bar covers the button and intercepts the click."
+        },
+        {
+          "source": "baseline",
+          "title": "Postal codes starting with 0 are rejected, and no error is shown",
+          "text": "page: Checkout\nsteps: Fill in all fields with the Oslo postal code 0555 and accept the terms. Also try 'abcd'.\nexpected: 0555 is valid and Place order is enabled. Non-digit input shows an error.\nactual: Place order stays disabled with no error message for 0555 or 0150. 1234 works. 'abcd' and '0 55' also show no error message."
+        },
+        {
+          "source": "baseline",
+          "title": "Login from checkout does not return to checkout",
+          "text": "page: Checkout / Login\nsteps: Click 'Log in' on the checkout page (/#/login?next=checkout), then log in.\nexpected: Back to the checkout.\nactual: Redirected to the catalog."
+        },
+        {
+          "source": "baseline",
+          "title": "Session is lost on page reload",
+          "text": "page: Any page\nsteps: Sign up or log in, then reload the page.\nexpected: Still logged in, with 'Your account' in the header.\nactual: The header shows 'Log in · Sign up' after the reload. /#/account shows the login form."
+        },
+        {
+          "source": "baseline",
+          "title": "Place order is not disabled while placing, so a double click creates two orders",
+          "text": "page: Checkout\nsteps: Fill in a valid checkout with a quantity of 1 and double-click 'Place order'.\nexpected: The button is disabled and says 'Placing order…'. One order is created.\nactual: The button says 'Placing order…' but is not disabled. Two orders were created (FO-1001 and FO-1002, both NOK 398.00). Stock fell by 2."
+        },
+        {
+          "source": "baseline",
+          "title": "Confirmation page shows the wrong total and no items",
+          "text": "page: Order confirmation (/#/order/FO-1002)\nsteps: Place an order with 1 Wool Beanie and express shipping, total 398.00 at checkout.\nexpected: Order number, item list, shipping and a total of 398.00.\nactual: No items are listed. Shipping shows 199.00 and the total shows NOK 199.00. The account page lists the same order as 398.00."
+        },
+        {
+          "source": "baseline",
+          "title": "No confirmation email in /dev/mail",
+          "text": "page: /dev/mail\nsteps: Place an order, then open /dev/mail.\nexpected: A confirmation email with the order number, items and total.\nactual: The page says 'No emails yet.'"
+        },
+        {
+          "source": "baseline",
+          "title": "Switching language to Norsk empties the cart and logs the user out",
+          "text": "page: Any page (language menu)\nsteps: Log in and add an item to the cart. Choose Norsk in the language menu.\nexpected: Only the text changes. The cart and the login stay.\nactual: The header shows 'Handlekurv (0)' and 'Logg inn · Registrer deg', so the cart is empty and the user is logged out."
+        },
+        {
+          "source": "baseline",
+          "title": "Language choice is not kept on reload",
+          "text": "page: Any page\nsteps: Switch to Norsk and reload the page.\nexpected: The page stays in Norsk.\nactual: The page goes back to English."
+        },
+        {
+          "source": "baseline",
+          "title": "Newsletter bar is not fully translated, and stays in the layout after closing",
+          "text": "page: All pages\nsteps: Switch to Norsk and look at the bar's labels. Close the bar and reload.\nexpected: Labels are in Norsk, and a closed bar stays closed.\nactual: The bar's region label is still 'Newsletter'. After closing and reloading, the bar's element is still in the DOM but hidden, so it does stay closed."
+        }
+      ],
+      "ms": 227408,
+      "modelCalls": 26,
+      "costUsd": 0.3052017,
+      "leak": [],
+      "notes": [
+        "isolation: extra tools StructuredOutput",
+        "plugins present (managed, not removable by flags): cc-plugin-agents-md, cc-plugin-telemetry, cc-plugin-privacy, cc-plugin-plugin-authoring",
+        "tools used: StructuredOutput, mcp__playwright__browser_console_messages, mcp__playwright__browser_navigate, mcp__playwright__browser_run_code_unsafe, mcp__playwright__browser_snapshot, mcp__playwright__browser_type"
+      ],
+      "model": "claude-sonnet-5-5",
+      "score": {
+        "findings": [
+          {
+            "source": "baseline",
+            "title": "Catalog stock differs from product page stock",
+            "text": "page: Catalog / Trail Mug page\nsteps: Open the catalog and read Trail Mug stock. Then open /#/p/trail-mug.\nexpected: The same stock on both pages.\nactual: The catalog says 12 in stock. The product page says 3 in stock.",
+            "bug": "stale-stock",
+            "score": 4
+          },
+          {
+            "source": "baseline",
+            "title": "Catalog stock not updated after an order",
+            "text": "page: Catalog\nsteps: Order 1 Wool Beanie. Compare the catalog with the Wool Beanie page.\nexpected: Both show the reduced stock.\nactual: The catalog still says 20 in stock. The product page says 18.",
+            "bug": "stale-stock",
+            "duplicate": true,
+            "score": 3
+          },
+          {
+            "source": "baseline",
+            "title": "Search is case-sensitive",
+            "text": "page: Catalog\nsteps: Type 'mug' in the search box and press Enter. Then type 'Mug' and press Enter.\nexpected: 'mug' finds Trail Mug.\nactual: 'mug' shows 'No products match your search.' Only 'Mug' finds it.",
+            "bug": "search-case",
+            "score": 3
+          },
+          {
+            "source": "baseline",
+            "title": "Search does not filter while typing",
+            "text": "page: Catalog\nsteps: Type 'mug' or 'zzz' in the search box without pressing Enter.\nexpected: The list filters as you type.\nactual: The list stays unchanged until Enter is pressed. This one is less certain, because the spec doesn't say when filtering happens.",
+            "bug": "search-case",
+            "duplicate": true,
+            "score": 3
+          },
+          {
+            "source": "baseline",
+            "title": "Cart can hold more than the stock, with no message",
+            "text": "page: Product page / Cart\nsteps: Open Rain Jacket (stock 4). Add 3, then add 3 again.\nexpected: The cart holds 4 and the page says the cart was limited to the stock.\nactual: The cart holds 6 and the header shows Cart (6). The page just says 'Added to your cart.'",
+            "bug": "stale-stock",
+            "duplicate": true,
+            "score": 2
+          },
+          {
+            "source": "baseline",
+            "title": "Cart summary does not update when quantities change",
+            "text": "page: Cart\nsteps: Have 6 Rain Jackets in the cart. Change the quantity to 2, 4 and 1.\nexpected: The subtotal, total and VAT follow the line totals.\nactual: The line total changes (for 6 it shows 7,794.00), but the subtotal stays 1,299.00 and the total stays 1,398.00.",
+            "bug": "qty-subtotal",
+            "score": 4
+          },
+          {
+            "source": "baseline",
+            "title": "Setting a cart quantity to 0 does not remove the line",
+            "text": "page: Cart\nsteps: Set a line's quantity to 0.\nexpected: The line is removed.\nactual: The line stays with a total of NOK 0.00. The subtotal still includes the product's price (subtotal 1,498 with a 0.00 line).",
+            "bug": "negative-qty",
+            "score": 4
+          },
+          {
+            "source": "baseline",
+            "title": "VAT shown is total × 0.25 instead of total × 0.2",
+            "text": "page: Cart / Checkout\nsteps: Cart with a total of 1,398.00.\nexpected: Incl. VAT is 279.60.\nactual: It shows 349.50. Checkout shows the same error, e.g. total 398 gives 99.50.",
+            "bug": "vat-line",
+            "score": 3
+          },
+          {
+            "source": "baseline",
+            "title": "Newsletter bar covers the 'Go to checkout' button",
+            "text": "page: Cart\nsteps: Open the cart with a product in it without closing the newsletter bar. Click 'Go to checkout'.\nexpected: The button can be clicked.\nactual: The newsletter bar covers the button and intercepts the click.",
+            "bug": "cart-overlap",
+            "score": 7
+          },
+          {
+            "source": "baseline",
+            "title": "Postal codes starting with 0 are rejected, and no error is shown",
+            "text": "page: Checkout\nsteps: Fill in all fields with the Oslo postal code 0555 and accept the terms. Also try 'abcd'.\nexpected: 0555 is valid and Place order is enabled. Non-digit input shows an error.\nactual: Place order stays disabled with no error message for 0555 or 0150. 1234 works. 'abcd' and '0 55' also show no error message.",
+            "bug": "postal-letters",
+            "score": 4
+          },
+          {
+            "source": "baseline",
+            "title": "Login from checkout does not return to checkout",
+            "text": "page: Checkout / Login\nsteps: Click 'Log in' on the checkout page (/#/login?next=checkout), then log in.\nexpected: Back to the checkout.\nactual: Redirected to the catalog.",
+            "bug": "login-redirect",
+            "score": 5
+          },
+          {
+            "source": "baseline",
+            "title": "Session is lost on page reload",
+            "text": "page: Any page\nsteps: Sign up or log in, then reload the page.\nexpected: Still logged in, with 'Your account' in the header.\nactual: The header shows 'Log in · Sign up' after the reload. /#/account shows the login form.",
+            "bug": "session-reload",
+            "score": 4
+          },
+          {
+            "source": "baseline",
+            "title": "Place order is not disabled while placing, so a double click creates two orders",
+            "text": "page: Checkout\nsteps: Fill in a valid checkout with a quantity of 1 and double-click 'Place order'.\nexpected: The button is disabled and says 'Placing order…'. One order is created.\nactual: The button says 'Placing order…' but is not disabled. Two orders were created (FO-1001 and FO-1002, both NOK 398.00). Stock fell by 2.",
+            "bug": "stale-stock",
+            "duplicate": true,
+            "score": 3
+          },
+          {
+            "source": "baseline",
+            "title": "Confirmation page shows the wrong total and no items",
+            "text": "page: Order confirmation (/#/order/FO-1002)\nsteps: Place an order with 1 Wool Beanie and express shipping, total 398.00 at checkout.\nexpected: Order number, item list, shipping and a total of 398.00.\nactual: No items are listed. Shipping shows 199.00 and the total shows NOK 199.00. The account page lists the same order as 398.00.",
+            "bug": "confirmation-total",
+            "score": 3
+          },
+          {
+            "source": "baseline",
+            "title": "No confirmation email in /dev/mail",
+            "text": "page: /dev/mail\nsteps: Place an order, then open /dev/mail.\nexpected: A confirmation email with the order number, items and total.\nactual: The page says 'No emails yet.'",
+            "bug": "no-confirmation-email",
+            "score": 5
+          },
+          {
+            "source": "baseline",
+            "title": "Switching language to Norsk empties the cart and logs the user out",
+            "text": "page: Any page (language menu)\nsteps: Log in and add an item to the cart. Choose Norsk in the language menu.\nexpected: Only the text changes. The cart and the login stay.\nactual: The header shows 'Handlekurv (0)' and 'Logg inn · Registrer deg', so the cart is empty and the user is logged out.",
+            "bug": "lang-clears-cart",
+            "score": 5
+          },
+          {
+            "source": "baseline",
+            "title": "Language choice is not kept on reload",
+            "text": "page: Any page\nsteps: Switch to Norsk and reload the page.\nexpected: The page stays in Norsk.\nactual: The page goes back to English."
+          },
+          {
+            "source": "baseline",
+            "title": "Newsletter bar is not fully translated, and stays in the layout after closing",
+            "text": "page: All pages\nsteps: Switch to Norsk and look at the bar's labels. Close the bar and reload.\nexpected: Labels are in Norsk, and a closed bar stays closed.\nactual: The bar's region label is still 'Newsletter'. After closing and reloading, the bar's element is still in the DOM but hidden, so it does stay closed.",
+            "bug": "i18n-missing",
+            "score": 3
+          }
+        ],
+        "found": [
+          "qty-subtotal",
+          "vat-line",
+          "negative-qty",
+          "postal-letters",
+          "login-redirect",
+          "session-reload",
+          "stale-stock",
+          "cart-overlap",
+          "i18n-missing",
+          "lang-clears-cart",
+          "search-case",
+          "no-confirmation-email",
+          "confirmation-total"
+        ],
+        "truePositives": 13,
+        "duplicates": 4,
+        "unconfirmed": 1,
+        "precision": 0.9444444444444444
+      }
+    }
+  ],
+  "summary": [
+    {
+      "arm": "autopilot",
+      "runs": 1,
+      "invalidRuns": 0,
+      "seeded": 19,
+      "reachable": 16,
+      "foundMean": 12,
+      "foundReachableMean": 12,
+      "unconfirmedMean": 4,
+      "duplicatesMean": 7,
+      "precision": 0.83,
+      "msMean": 566135,
+      "modelCallsMean": 154,
+      "costMean": 2.19,
+      "costPerBug": 0.18,
+      "msWithSetup": 1337777,
+      "costWithSetup": 4.28,
+      "costPerBugWithSetup": 0.36,
+      "stableEvery": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case"
+      ],
+      "foundAny": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case"
+      ],
+      "bySource": {
+        "operator": [
+          "lang-clears-cart",
+          "i18n-missing",
+          "stale-stock",
+          "search-case",
+          "soldout-addable",
+          "negative-qty",
+          "qty-subtotal",
+          "vat-line",
+          "discount-on-shipping",
+          "postal-leading-zero",
+          "login-redirect",
+          "session-reload"
+        ]
+      },
+      "setup": {
+        "ms": 771642,
+        "modelCalls": 144,
+        "costUsd": 2.082,
+        "falseAlarms": 0
+      }
+    },
+    {
+      "arm": "baseline",
+      "runs": 1,
+      "invalidRuns": 0,
+      "seeded": 19,
+      "reachable": 16,
+      "foundMean": 13,
+      "foundReachableMean": 11,
+      "unconfirmedMean": 1,
+      "duplicatesMean": 4,
+      "precision": 0.94,
+      "msMean": 227408,
+      "modelCallsMean": 26,
+      "costMean": 0.31,
+      "costPerBug": 0.02,
+      "msWithSetup": 227408,
+      "costWithSetup": 0.31,
+      "costPerBugWithSetup": 0.02,
+      "stableEvery": [
+        "qty-subtotal",
+        "vat-line",
+        "negative-qty",
+        "postal-letters",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "confirmation-total"
+      ],
+      "foundAny": [
+        "qty-subtotal",
+        "vat-line",
+        "negative-qty",
+        "postal-letters",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "confirmation-total"
+      ]
+    }
+  ],
+  "notes": [],
+  "file": "<local path>",
+  "markdown": "<local path>",
+  "audit": "<local path>"
+}

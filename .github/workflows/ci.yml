@@ -1,0 +1,105 @@
+# P2 C1: CI on every push and pull request: Windows + macOS, Node 22.
+# Typecheck (server/cli + cockpit), cockpit build, unit + daemon smoke tests (no model, no real sites), manifest check.
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    env:
+      AUTOPILOT_CI: '1'
+      AUTOPILOT_SKIP_WEB_BUILD: '1'   # `prepare` must not build the cockpit during npm ci; built below
+      AUTOPILOT_NO_OPEN: '1'
+      AUTOPILOT_TEST_TIMEOUT_S: '240'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck (server, cli, contracts)
+        run: npx tsc -p .
+      - name: Plugin and marketplace manifests
+        run: node scripts/check-manifests.mjs
+      - name: Cockpit typecheck and build
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Tests
+        run: npm test
+        env:
+          AUTOPILOT_HOME: ${{ runner.temp }}/autopilot-ci-home
+
+  # P2 E3: plugin evals, deterministic half (no model, no key): every case, grader and MCP mock of plugin/evals checked
+  # against the claude plugin eval formats and the plugin's real MCP tools/list (mocked MCP, no daemon).
+  plugin-evals-static:
+    name: plugin evals (static)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AUTOPILOT_SKIP_WEB_BUILD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Eval suite checks (cases, graders, mocks, _tools.json)
+        run: node scripts/plugin-evals.mjs check
+
+  # P2 E3: plugin evals, live half: `claude plugin eval` with a no-plugin baseline, gated at 0.8. Runs on demand and on
+  # pushes to main, only when the repository has an ANTHROPIC_API_KEY secret (model calls cost money); otherwise skipped
+  # with a notice. Locally: node scripts/plugin-evals.mjs run
+  plugin-evals-live:
+    name: plugin evals (live, with vs without plugin)
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    needs: plugin-evals-static
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AUTOPILOT_SKIP_WEB_BUILD: '1'
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: claude plugin eval (threshold 0.8, mocked MCP, cost ceiling)
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY is not set: live plugin evals skipped (run locally: node scripts/plugin-evals.mjs run)"
+            exit 0
+          fi
+          mkdir -p plugin/evals/results
+          node scripts/plugin-evals.mjs run --json plugin/evals/results/ci.json --max-cost-usd 20
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-eval-report
+          path: plugin/evals/results/
+          if-no-files-found: ignore

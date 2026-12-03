@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autopilot test form</title>
+<style>
+  body { font: 18px system-ui, sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; background: #f7f7f8; color: #111; }
+  label { display: block; margin: 14px 0 4px; font-weight: 600; }
+  input[type=text], input[type=email], select { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  button { margin-top: 20px; padding: 10px 20px; font-size: 16px; }
+  #result { margin-top: 20px; padding: 12px; background: #e6f4ea; border-radius: 6px; display: none; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Demo sign-up form</h1>
+<p>Local test page. Submitting stays on this page; nothing is sent anywhere.</p>
+<form id="f">
+  <label for="name">Full name</label>
+  <input id="name" name="name" type="text" required>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required>
+  <label for="plan">Plan</label>
+  <select id="plan" name="plan" required>
+    <option value="">Choose...</option>
+    <option value="free">Free</option>
+    <option value="pro">Pro</option>
+    <option value="team">Team</option>
+  </select>
+  <label class="check"><input id="terms" name="terms" type="checkbox" required> I accept the (fake) terms</label>
+  <button type="submit">Submit</button>
+</form>
+<div id="result" role="status"></div>
+<script>
+  document.getElementById('f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target));
+    const out = document.getElementById('result');
+    out.textContent = 'Submitted (locally only):\n' + JSON.stringify(data, null, 2);
+    out.style.display = 'block';
+  });
+</script>
+</body>
+</html>

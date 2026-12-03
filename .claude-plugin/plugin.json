@@ -1,0 +1,27 @@
+{
+  "name": "autopilot",
+  "displayName": "Autopilot",
+  "description": "Hands on the web for Claude Code: drive your own signed-in browser through gated MCP tools (vault, wallet, purchase PIN, approvals as terminal prompts), or delegate long web tasks to a background operator.",
+  "author": {
+    "name": "SERGDAB",
+    "url": "https://github.com/SERGDAB"
+  },
+  "homepage": "https://github.com/SERGDAB/claude-event-autopilot",
+  "repository": "https://github.com/SERGDAB/claude-event-autopilot",
+  "keywords": [
+    "browser",
+    "automation",
+    "web",
+    "autopilot",
+    "mcp"
+  ],
+  "skills": [
+    "./plugin/skills/"
+  ],
+  "hooks": "./plugin/hooks/hooks.json",
+  "mcpServers": "./plugin/.mcp.json",
+  "experimental": {
+    "evals": "plugin/evals"
+  },
+  "license": "MIT"
+}

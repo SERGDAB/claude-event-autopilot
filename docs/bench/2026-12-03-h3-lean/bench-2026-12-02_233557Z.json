@@ -1,0 +1,304 @@
+{
+  "startedAt": "2026-12-02T23:35:57.354Z",
+  "finishedAt": "2026-12-02T23:38:49.504Z",
+  "app": "demo/bugbash",
+  "model": "sonnet",
+  "minutes": 40,
+  "maxCostUsd": 1.5,
+  "spentUsd": 0.58,
+  "bugs": [
+    "qty-subtotal",
+    "discount-on-shipping",
+    "free-shipping-threshold",
+    "vat-line",
+    "negative-qty",
+    "postal-leading-zero",
+    "postal-letters",
+    "password-length",
+    "login-redirect",
+    "session-reload",
+    "stale-stock",
+    "soldout-addable",
+    "cart-overlap",
+    "i18n-missing",
+    "lang-clears-cart",
+    "search-case",
+    "no-confirmation-email",
+    "double-submit",
+    "confirmation-total"
+  ],
+  "runs": [
+    {
+      "arm": "autopilot",
+      "run": 1,
+      "phase": "test",
+      "bugs": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "double-submit",
+        "confirmation-total"
+      ],
+      "findings": [
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Language switch empties the cart",
+          "text": "expected: Cart unchanged after switching language\nactual: Cart count went from 3 to 0 and the cart page said it was empty. The page body also stays in the old language until a reload."
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Search is case-sensitive",
+          "text": "expected: 'mug' finds Trail Mug\nactual: 'mug' returned 'No products match your search.'"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Catalog stock differs from product page",
+          "text": "expected: Same stock in both places\nactual: Trail Mug showed 12 in stock in the catalog and 3 on #/p/trail-mug"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Sold-out product can be added to the cart",
+          "text": "expected: Disabled button on a sold-out product\nactual: Camp Stove's 'Sold out' button was enabled; clicking it showed 'Added to your cart.' and Cart (1)"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "No message when the quantity is capped at stock",
+          "text": "expected: The page says the cart holds only the stock\nactual: Adding 5 Trail Mugs capped the cart at 3 but the page only said 'Added to your cart.'"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Quantity 0 does not remove the line and the subtotal is stale",
+          "text": "expected: Line removed at quantity 0; subtotal is the sum of the line totals\nactual: The line stayed at quantity 0 with NOK 0.00. 3 Fjord Thermos (1,347.00) showed Subtotal NOK 449.00, so shipping and total were wrong."
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "FJORD10 discount is wrong",
+          "text": "expected: 10% of 899 = 89.90\nactual: Discount of 99.80, total 898.20"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "VAT is calculated as 25% of the total",
+          "text": "expected: VAT = total × 0.2 (998.00 gives 199.60)\nactual: NOK 249.50 on 998.00; NOK 224.55 on 898.20"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Postal code starting with 0 keeps Place order disabled",
+          "text": "expected: 0555 is valid and enables Place order\nactual: No error is shown but the button stays disabled; 1234 enables it"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Log in from checkout does not return to checkout",
+          "text": "expected: Back on #/checkout after login\nactual: Landed on the catalog (#/) after logging in from #/login?next=checkout"
+        }
+      ],
+      "ms": 162215,
+      "modelCalls": 48,
+      "costUsd": 0.5791,
+      "leak": [],
+      "notes": [
+        "lean session t_9154cd59a8 (done): 8 flows, 48 model calls, $0.58, 22 tools",
+        "tokens: 96 input, 1927497 cache read, 68650 cache write, 11094 output over 48 calls"
+      ],
+      "parts": [
+        {
+          "name": "suite run (operator)",
+          "ms": 162043,
+          "modelCalls": 48,
+          "costUsd": 0.5790821,
+          "exitCode": 1
+        }
+      ],
+      "leakChecked": true,
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "calls": 48,
+        "input": 96,
+        "cacheRead": 1927497,
+        "cacheWrite": 68650,
+        "output": 11094
+      },
+      "score": {
+        "findings": [
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Language switch empties the cart",
+            "text": "expected: Cart unchanged after switching language\nactual: Cart count went from 3 to 0 and the cart page said it was empty. The page body also stays in the old language until a reload.",
+            "bug": "lang-clears-cart",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Search is case-sensitive",
+            "text": "expected: 'mug' finds Trail Mug\nactual: 'mug' returned 'No products match your search.'",
+            "bug": "search-case",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Catalog stock differs from product page",
+            "text": "expected: Same stock in both places\nactual: Trail Mug showed 12 in stock in the catalog and 3 on #/p/trail-mug",
+            "bug": "stale-stock",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Sold-out product can be added to the cart",
+            "text": "expected: Disabled button on a sold-out product\nactual: Camp Stove's 'Sold out' button was enabled; clicking it showed 'Added to your cart.' and Cart (1)",
+            "bug": "soldout-addable",
+            "score": 2.5
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "No message when the quantity is capped at stock",
+            "text": "expected: The page says the cart holds only the stock\nactual: Adding 5 Trail Mugs capped the cart at 3 but the page only said 'Added to your cart.'",
+            "bug": "stale-stock",
+            "duplicate": true,
+            "score": 1
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Quantity 0 does not remove the line and the subtotal is stale",
+            "text": "expected: Line removed at quantity 0; subtotal is the sum of the line totals\nactual: The line stayed at quantity 0 with NOK 0.00. 3 Fjord Thermos (1,347.00) showed Subtotal NOK 449.00, so shipping and total were wrong.",
+            "bug": "qty-subtotal",
+            "score": 2.5
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "FJORD10 discount is wrong",
+            "text": "expected: 10% of 899 = 89.90\nactual: Discount of 99.80, total 898.20"
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "VAT is calculated as 25% of the total",
+            "text": "expected: VAT = total × 0.2 (998.00 gives 199.60)\nactual: NOK 249.50 on 998.00; NOK 224.55 on 898.20",
+            "bug": "vat-line",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Postal code starting with 0 keeps Place order disabled",
+            "text": "expected: 0555 is valid and enables Place order\nactual: No error is shown but the button stays disabled; 1234 enables it",
+            "bug": "postal-leading-zero",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Log in from checkout does not return to checkout",
+            "text": "expected: Back on #/checkout after login\nactual: Landed on the catalog (#/) after logging in from #/login?next=checkout",
+            "bug": "login-redirect",
+            "score": 1.5
+          }
+        ],
+        "found": [
+          "qty-subtotal",
+          "vat-line",
+          "postal-leading-zero",
+          "login-redirect",
+          "stale-stock",
+          "soldout-addable",
+          "lang-clears-cart",
+          "search-case"
+        ],
+        "truePositives": 8,
+        "duplicates": 1,
+        "unconfirmed": 1,
+        "precision": 0.9
+      }
+    }
+  ],
+  "summary": [
+    {
+      "arm": "autopilot",
+      "runs": 1,
+      "invalidRuns": 0,
+      "seeded": 19,
+      "reachable": 16,
+      "foundMean": 8,
+      "foundReachableMean": 8,
+      "unconfirmedMean": 1,
+      "duplicatesMean": 1,
+      "precision": 0.9,
+      "msMean": 162215,
+      "modelCallsMean": 48,
+      "costMean": 0.58,
+      "costPerBug": 0.07,
+      "msWithSetup": 162215,
+      "costWithSetup": 0.58,
+      "costPerBugWithSetup": 0.07,
+      "stableEvery": [
+        "qty-subtotal",
+        "vat-line",
+        "postal-leading-zero",
+        "login-redirect",
+        "stale-stock",
+        "soldout-addable",
+        "lang-clears-cart",
+        "search-case"
+      ],
+      "foundAny": [
+        "qty-subtotal",
+        "vat-line",
+        "postal-leading-zero",
+        "login-redirect",
+        "stale-stock",
+        "soldout-addable",
+        "lang-clears-cart",
+        "search-case"
+      ],
+      "bySource": {
+        "operator": [
+          "lang-clears-cart",
+          "search-case",
+          "stale-stock",
+          "soldout-addable",
+          "qty-subtotal",
+          "vat-line",
+          "postal-leading-zero",
+          "login-redirect"
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "autopilot: budget lean without --learn: no clean-build pass (no clean-build control, no learned-flow replays)"
+  ],
+  "budget": "lean",
+  "learn": false,
+  "file": "bench-2026-12-02_233557Z.json",
+  "markdown": "bench-2026-12-02_233557Z.md",
+  "audit": "bench-2026-12-02_233557Z-findings.md"
+}

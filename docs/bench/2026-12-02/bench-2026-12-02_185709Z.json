@@ -1,0 +1,154 @@
+{
+  "startedAt": "2026-12-02T18:57:09.465Z",
+  "finishedAt": "2026-12-02T19:04:03.440Z",
+  "app": "demo/bugbash",
+  "model": "sonnet",
+  "minutes": 40,
+  "maxCostUsd": 1.2,
+  "spentUsd": 0.47,
+  "bugs": [
+    "qty-subtotal",
+    "discount-on-shipping",
+    "free-shipping-threshold",
+    "vat-line",
+    "negative-qty",
+    "postal-leading-zero",
+    "postal-letters",
+    "password-length",
+    "login-redirect",
+    "session-reload",
+    "stale-stock",
+    "soldout-addable",
+    "cart-overlap",
+    "i18n-missing",
+    "lang-clears-cart",
+    "search-case",
+    "no-confirmation-email",
+    "double-submit",
+    "confirmation-total"
+  ],
+  "runs": [
+    {
+      "arm": "baseline",
+      "run": 0,
+      "phase": "control",
+      "bugs": [],
+      "findings": [
+        {
+          "source": "baseline",
+          "title": "Catalog search does not filter while typing",
+          "text": "page: Catalog (#/)\nsteps: 1. Open the catalog. 2. Type \"mug\" into the search box, typing keys one by one, and wait a second. 3. Look at the product list.\nexpected: The list filters by product name as you type, ignoring case, so only \"Trail Mug\" is shown.\nactual: All 7 products stay listed. The list only filters after pressing Enter, and then it does show only Trail Mug. The \"No products match your search.\" message also only appears after Enter."
+        },
+        {
+          "source": "baseline",
+          "title": "Adding more than the stock in one go gives no \"only N in stock\" message",
+          "text": "page: Product page (#/p/trail-mug)\nsteps: 1. Open Trail Mug (3 in stock). 2. Type 5 into the quantity field. 3. Click \"Add to cart\".\nexpected: The cart holds 3 and the page says so, as it does for the Headlamp (\"Only 1 in stock: your cart now has 1.\").\nactual: The cart silently holds 3, and the page shows only the normal \"Added to your cart.\" There is no stock notice."
+        }
+      ],
+      "ms": 307782,
+      "modelCalls": 32,
+      "costUsd": 0.39224059999999994,
+      "leak": [],
+      "notes": [
+        "isolation: extra tools StructuredOutput",
+        "plugins present (managed, not removable by flags): cc-plugin-agents-md, cc-plugin-telemetry, cc-plugin-privacy, cc-plugin-plugin-authoring",
+        "tools used: StructuredOutput, mcp__playwright__browser_console_messages, mcp__playwright__browser_evaluate, mcp__playwright__browser_navigate, mcp__playwright__browser_press_key, mcp__playwright__browser_run_code_unsafe, mcp__playwright__browser_snapshot, mcp__playwright__browser_type"
+      ],
+      "model": "claude-sonnet-5-5",
+      "score": {
+        "findings": [
+          {
+            "source": "baseline",
+            "title": "Catalog search does not filter while typing",
+            "text": "page: Catalog (#/)\nsteps: 1. Open the catalog. 2. Type \"mug\" into the search box, typing keys one by one, and wait a second. 3. Look at the product list.\nexpected: The list filters by product name as you type, ignoring case, so only \"Trail Mug\" is shown.\nactual: All 7 products stay listed. The list only filters after pressing Enter, and then it does show only Trail Mug. The \"No products match your search.\" message also only appears after Enter."
+          },
+          {
+            "source": "baseline",
+            "title": "Adding more than the stock in one go gives no \"only N in stock\" message",
+            "text": "page: Product page (#/p/trail-mug)\nsteps: 1. Open Trail Mug (3 in stock). 2. Type 5 into the quantity field. 3. Click \"Add to cart\".\nexpected: The cart holds 3 and the page says so, as it does for the Headlamp (\"Only 1 in stock: your cart now has 1.\").\nactual: The cart silently holds 3, and the page shows only the normal \"Added to your cart.\" There is no stock notice."
+          }
+        ],
+        "found": [],
+        "truePositives": 0,
+        "duplicates": 0,
+        "unconfirmed": 2,
+        "precision": 0
+      }
+    },
+    {
+      "arm": "baseline",
+      "run": 1,
+      "phase": "test",
+      "bugs": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "double-submit",
+        "confirmation-total"
+      ],
+      "findings": [],
+      "ms": 104701,
+      "modelCalls": 8,
+      "costUsd": 0.0779912,
+      "leak": [],
+      "notes": [
+        "isolation: extra tools StructuredOutput",
+        "plugins present (managed, not removable by flags): cc-plugin-agents-md, cc-plugin-telemetry, cc-plugin-privacy, cc-plugin-plugin-authoring",
+        "tools used: mcp__playwright__browser_navigate, mcp__playwright__browser_run_code_unsafe, mcp__playwright__browser_snapshot"
+      ],
+      "model": "claude-sonnet-5-5",
+      "score": {
+        "findings": [],
+        "found": [],
+        "truePositives": 0,
+        "duplicates": 0,
+        "unconfirmed": 0,
+        "precision": null
+      }
+    }
+  ],
+  "summary": [
+    {
+      "arm": "baseline",
+      "runs": 1,
+      "invalidRuns": 0,
+      "seeded": 19,
+      "reachable": 16,
+      "foundMean": 0,
+      "foundReachableMean": 0,
+      "unconfirmedMean": 0,
+      "duplicatesMean": 0,
+      "precision": null,
+      "msMean": 104701,
+      "modelCallsMean": 8,
+      "costMean": 0.08,
+      "costPerBug": null,
+      "msWithSetup": 104701,
+      "costWithSetup": 0.08,
+      "costPerBugWithSetup": null,
+      "stableEvery": [],
+      "foundAny": [],
+      "control": {
+        "findings": 2
+      }
+    }
+  ],
+  "notes": [],
+  "file": "<local path>",
+  "markdown": "<local path>",
+  "audit": "<local path>"
+}

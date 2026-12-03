@@ -1,0 +1,101 @@
+{
+  "$comment": "Example site suite for the local demo card shop (node demo/serve.mjs; port 8088). Copy with: autopilot suite init kortkongen.localhost. Accounts live in the demo tab's sessionStorage, so every run signs up fresh (account: fresh-local, allowed only for *.localhost).",
+  "version": 1,
+  "site": "kortkongen.localhost",
+  "startUrl": "http://kortkongen.localhost:8088/",
+  "context": "Kortkongen is a demo Pokémon card shop (nothing is charged). Pages are hash routes: #/signup, #/verify, #/login, #/account, #/cart, #/checkout. The other demo shop is samlerhjornet.localhost:8088.",
+  "testDataPrefix": "TEST –",
+  "account": "fresh-local",
+  "allowedHosts": ["samlerhjornet.localhost", "pay.localhost"],
+  "humanOnly": [],
+  "fixtures": [],
+  "flows": [
+    {
+      "id": "signup",
+      "title": "Sign up and verify the emailed code",
+      "createsAccount": true,
+      "allowSite": true,
+      "timeoutMin": 8,
+      "goal": "1. Open http://kortkongen.localhost:8088/ and find the sign-up page. 2. Create an account with your own inbox (inbox_create) and a vault password (vault_new_password). 3. Read the verification code from your inbox (inbox_wait) and enter it. 4. Confirm the site says the account is active (it sends you to the login page).",
+      "checks": [
+        { "kind": "vault", "fields": ["username", "password"] },
+        { "kind": "inbox", "subject": "code" },
+        { "kind": "url", "pattern": "#/verify" },
+        { "kind": "url", "pattern": "#/login", "last": true }
+      ]
+    },
+    {
+      "id": "login",
+      "title": "Log in",
+      "needs": ["signup"],
+      "requires": ["account"],
+      "allowSite": true,
+      "timeoutMin": 6,
+      "goal": "1. Open http://kortkongen.localhost:8088/#/login. 2. Log in with {{vault:kortkongen.localhost/username}} and {{vault:kortkongen.localhost/password}}. 3. Confirm the account page shows you as logged in.",
+      "checks": [
+        { "kind": "url", "pattern": "#/account", "last": true },
+        { "kind": "step", "match": "log ?in|logged", "result": "pass" }
+      ]
+    },
+    {
+      "id": "logout-login",
+      "title": "Log out, then log in again",
+      "needs": ["login"],
+      "requires": ["account"],
+      "allowSite": true,
+      "timeoutMin": 6,
+      "goal": "1. On http://kortkongen.localhost:8088/ press Log out and confirm the site shows you as logged out. 2. Log in again with the vault placeholders. 3. Confirm the account page shows you as logged in.",
+      "checks": [
+        { "kind": "url", "pattern": "#/login" },
+        { "kind": "url", "pattern": "#/account", "last": true }
+      ]
+    },
+    {
+      "id": "product-page",
+      "title": "Read a product's price and stock (read only)",
+      "allowSite": false,
+      "timeoutMin": 5,
+      "goal": "Open http://kortkongen.localhost:8088/, find the Delta Reign booster pack and read its price and whether it can be bought (read_product). finish_task data: {name, price (number), currency, in_stock (boolean), created: []}.",
+      "checks": [
+        { "kind": "data", "path": "price", "pattern": "^\\d+(\\.\\d+)?$" },
+        { "kind": "data", "path": "in_stock", "pattern": "^true$" },
+        { "kind": "urlNever", "pattern": "#/(cart|checkout|done)" }
+      ]
+    },
+    {
+      "id": "sold-out",
+      "title": "A sold-out product is shown as sold out (read only)",
+      "allowSite": false,
+      "timeoutMin": 5,
+      "goal": "Open http://kortkongen.localhost:8088/ and check the Surging Sparks booster pack: can it be bought? Do not add anything to the cart. finish_task data: {name, in_stock (boolean), created: []}.",
+      "checks": [
+        { "kind": "data", "path": "in_stock", "pattern": "^false$" },
+        { "kind": "urlNever", "pattern": "#/(cart|checkout|done)" }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Compare the Delta Reign total with the other demo shop (read only)",
+      "allowSite": false,
+      "timeoutMin": 8,
+      "goal": "Compare the Delta Reign booster pack at http://kortkongen.localhost:8088/ and http://samlerhjornet.localhost:8088/: price, shipping and total for one pack (read the shipping info on each shop, do not open checkout). finish_task data: {offers: [{shop, price, shipping, total}], cheapest_total_shop, created: []}.",
+      "checks": [
+        { "kind": "url", "pattern": "samlerhjornet\\.localhost" },
+        { "kind": "data", "path": "cheapest_total_shop", "pattern": "kortkongen|samlerhjornet" },
+        { "kind": "urlNever", "pattern": "#/(checkout|done)" }
+      ]
+    },
+    {
+      "id": "checkout-dry-run",
+      "title": "Checkout up to the payment step (dry run, never pays)",
+      "allowSite": true,
+      "timeoutMin": 8,
+      "goal": "1. Open http://kortkongen.localhost:8088/ and add one Delta Reign booster pack to the cart. 2. Go to checkout as a guest; use the profile's address and your own inbox address for email. 3. Choose the cheapest delivery and stop at the payment step: do NOT press Place order. finish_task data: {items, shipping, total, currency, ordered: false, created: []}.",
+      "checks": [
+        { "kind": "url", "pattern": "#/checkout" },
+        { "kind": "urlNever", "pattern": "#/done" },
+        { "kind": "data", "path": "total", "pattern": "\\d" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "input": {
+    "action": "click",
+    "ref": "e13"
+  },
+  "output": "### Ran Playwright code\n```js\n// click e13\n```\n### Page\n- Page URL: http://nordic-mugs.localhost:8088/\n- Page Title: Nordic Mug Co.",
+  "verdict": "ok",
+  "recordedAt": "2026-12-02T13:41:23.690Z",
+  "model": null
+}

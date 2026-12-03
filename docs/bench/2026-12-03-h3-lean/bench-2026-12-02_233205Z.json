@@ -1,0 +1,313 @@
+{
+  "startedAt": "2026-12-02T23:32:05.174Z",
+  "finishedAt": "2026-12-02T23:35:17.434Z",
+  "app": "demo/bugbash",
+  "model": "sonnet",
+  "minutes": 40,
+  "maxCostUsd": 1.8,
+  "spentUsd": 0.8,
+  "bugs": [
+    "qty-subtotal",
+    "discount-on-shipping",
+    "free-shipping-threshold",
+    "vat-line",
+    "negative-qty",
+    "postal-leading-zero",
+    "postal-letters",
+    "password-length",
+    "login-redirect",
+    "session-reload",
+    "stale-stock",
+    "soldout-addable",
+    "cart-overlap",
+    "i18n-missing",
+    "lang-clears-cart",
+    "search-case",
+    "no-confirmation-email",
+    "double-submit",
+    "confirmation-total"
+  ],
+  "runs": [
+    {
+      "arm": "autopilot",
+      "run": 1,
+      "phase": "test",
+      "bugs": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "double-submit",
+        "confirmation-total"
+      ],
+      "findings": [
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Switching language empties the cart",
+          "text": "expected: Cart unchanged after switching language\nactual: Cart count dropped to 0 on each switch"
+        },
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Newsletter bar covers shop buttons",
+          "text": "expected: Buttons such as Go to checkout are clickable\nactual: The bar intercepts pointer events on #/cart and the click times out"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Catalog stock differs from product page",
+          "text": "expected: Same stock in both places\nactual: Trail Mug 12 vs 3, Headlamp 6 vs 1, Map Case 15 vs Sold out"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Search is case-sensitive",
+          "text": "expected: \"mug\" finds Trail Mug\nactual: No products match your search."
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Sold-out product can be added to the cart",
+          "text": "expected: Disabled button on a sold-out product\nactual: Camp Stove button is enabled and added it to the cart (5 -> 6)"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "No notice when the cart is limited to stock",
+          "text": "expected: Page says the cart holds only the stock\nactual: Said only \"Added to your cart.\" (Trail Mug, 5 requested, 3 in stock)"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Cart subtotal ignores quantity",
+          "text": "expected: Subtotal = sum of line totals (995 for 5 Wool Beanies)\nactual: Subtotal stays NOK 199.00"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "FJORD10 gives 15% off, not 10%",
+          "text": "expected: -19.90 on 199.00\nactual: -29.80"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "VAT is total x 0.25, not x 0.2",
+          "text": "expected: 59.60 for total 298.00\nactual: 74.50"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Place order never enabled",
+          "text": "expected: Enabled once all fields are valid and terms accepted\nactual: Stays disabled with valid input, as guest and logged in"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Login from checkout does not return to checkout",
+          "text": "expected: Back on #/checkout after login\nactual: Lands on the catalog #/"
+        }
+      ],
+      "ms": 182153,
+      "modelCalls": 55,
+      "costUsd": 0.8015,
+      "leak": [],
+      "notes": [
+        "lean session t_758ae86f10 (done): 8 flows, 55 model calls, $0.80, 22 tools",
+        "tokens: 110 input, 2593624 cache read, 94379 cache write, 16385 output over 55 calls"
+      ],
+      "parts": [
+        {
+          "name": "suite run (operator)",
+          "ms": 181869,
+          "modelCalls": 55,
+          "costUsd": 0.8015491999999999,
+          "exitCode": 1
+        }
+      ],
+      "leakChecked": true,
+      "model": "claude-sonnet-5-5",
+      "usage": {
+        "calls": 55,
+        "input": 110,
+        "cacheRead": 2593624,
+        "cacheWrite": 94379,
+        "output": 16385
+      },
+      "score": {
+        "findings": [
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Switching language empties the cart",
+            "text": "expected: Cart unchanged after switching language\nactual: Cart count dropped to 0 on each switch",
+            "bug": "lang-clears-cart",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Newsletter bar covers shop buttons",
+            "text": "expected: Buttons such as Go to checkout are clickable\nactual: The bar intercepts pointer events on #/cart and the click times out",
+            "bug": "cart-overlap",
+            "score": 3.5
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Catalog stock differs from product page",
+            "text": "expected: Same stock in both places\nactual: Trail Mug 12 vs 3, Headlamp 6 vs 1, Map Case 15 vs Sold out",
+            "bug": "stale-stock",
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Search is case-sensitive",
+            "text": "expected: \"mug\" finds Trail Mug\nactual: No products match your search.",
+            "bug": "search-case",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Sold-out product can be added to the cart",
+            "text": "expected: Disabled button on a sold-out product\nactual: Camp Stove button is enabled and added it to the cart (5 -> 6)",
+            "bug": "soldout-addable",
+            "score": 2.5
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "No notice when the cart is limited to stock",
+            "text": "expected: Page says the cart holds only the stock\nactual: Said only \"Added to your cart.\" (Trail Mug, 5 requested, 3 in stock)"
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Cart subtotal ignores quantity",
+            "text": "expected: Subtotal = sum of line totals (995 for 5 Wool Beanies)\nactual: Subtotal stays NOK 199.00",
+            "bug": "qty-subtotal",
+            "score": 2.5
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "FJORD10 gives 15% off, not 10%",
+            "text": "expected: -19.90 on 199.00\nactual: -29.80"
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "VAT is total x 0.25, not x 0.2",
+            "text": "expected: 59.60 for total 298.00\nactual: 74.50",
+            "bug": "vat-line",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Place order never enabled",
+            "text": "expected: Enabled once all fields are valid and terms accepted\nactual: Stays disabled with valid input, as guest and logged in"
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Login from checkout does not return to checkout",
+            "text": "expected: Back on #/checkout after login\nactual: Lands on the catalog #/",
+            "bug": "login-redirect",
+            "score": 2
+          }
+        ],
+        "found": [
+          "qty-subtotal",
+          "vat-line",
+          "login-redirect",
+          "stale-stock",
+          "soldout-addable",
+          "cart-overlap",
+          "lang-clears-cart",
+          "search-case"
+        ],
+        "truePositives": 8,
+        "duplicates": 0,
+        "unconfirmed": 3,
+        "precision": 0.7272727272727273
+      }
+    }
+  ],
+  "summary": [
+    {
+      "arm": "autopilot",
+      "runs": 1,
+      "invalidRuns": 0,
+      "seeded": 19,
+      "reachable": 16,
+      "foundMean": 8,
+      "foundReachableMean": 8,
+      "unconfirmedMean": 3,
+      "duplicatesMean": 0,
+      "precision": 0.73,
+      "msMean": 182153,
+      "modelCallsMean": 55,
+      "costMean": 0.8,
+      "costPerBug": 0.1,
+      "msWithSetup": 182153,
+      "costWithSetup": 0.8,
+      "costPerBugWithSetup": 0.1,
+      "stableEvery": [
+        "qty-subtotal",
+        "vat-line",
+        "login-redirect",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "lang-clears-cart",
+        "search-case"
+      ],
+      "foundAny": [
+        "qty-subtotal",
+        "vat-line",
+        "login-redirect",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "lang-clears-cart",
+        "search-case"
+      ],
+      "bySource": {
+        "operator": [
+          "lang-clears-cart",
+          "cart-overlap",
+          "stale-stock",
+          "search-case",
+          "soldout-addable",
+          "qty-subtotal",
+          "vat-line",
+          "login-redirect"
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "autopilot: budget lean without --learn: no clean-build pass (no clean-build control, no learned-flow replays)"
+  ],
+  "budget": "lean",
+  "learn": false,
+  "file": "bench-2026-12-02_233205Z.json",
+  "markdown": "bench-2026-12-02_233205Z.md",
+  "audit": "bench-2026-12-02_233205Z-findings.md"
+}

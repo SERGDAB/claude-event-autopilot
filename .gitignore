@@ -1,0 +1,12 @@
+node_modules/
+dist/
+workspace/
+.env*
+!.env.example
+.playwright-mcp/
+workspace/
+# /web-dist/ is committed: the plugin install ships the built cockpit (P2)
+# P2 E3: claude plugin eval results (report.html, aggregate-result.json)
+plugin/evals/results/
+evals/results/
+# P2 K2: plugin/runtime-lock.json is committed (npx --ignore-scripts may skip prepare; npm test checks it equals package-lock.json)

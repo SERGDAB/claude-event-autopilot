@@ -1,0 +1,36 @@
+{
+  "source": "node scripts/cold-start.mjs --try --cold-cache (a real `claude -p \"/autopilot:try\"` session, plugin from a fresh copy, empty npm cache)",
+  "date": "2026-12-02",
+  "platform": "win32",
+  "checks": {
+    "claudeExited0": true,
+    "pluginLoaded": true,
+    "handsStart": true,
+    "navigated": true,
+    "readPage": true,
+    "startedDemo": true,
+    "replayed": true,
+    "answerSavedByReplay": true,
+    "coldInstall": true
+  },
+  "timing": {
+    "timeToFirstSuccessSec": 59.1,
+    "runtimeInstallSec": 28,
+    "firstAutopilotToolSec": 4.6,
+    "handsStartSec": 37.4,
+    "npmCache": "empty (cold)",
+    "costUsd": 0.3524384,
+    "numTurns": 15
+  },
+  "savedByReplay": "saved by replay: 2 s, 3 calls (first run 8 s, 5 calls; this run 5 s, 2 calls; flow nordic-mugs.localhost/buy-mug v1)",
+  "runs": {
+    "run1": {
+      "sec": 8,
+      "calls": 5
+    },
+    "run2": {
+      "sec": 5,
+      "calls": 2
+    }
+  }
+}

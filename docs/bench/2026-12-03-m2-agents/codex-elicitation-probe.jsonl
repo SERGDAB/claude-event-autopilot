@@ -1,0 +1,3 @@
+﻿{"at":"2026-12-03T13:51:37.843Z","client":{"name":"codex-mcp-client","title":"Codex","version":"0.173.0"},"caps":{"experimental":{"codex/auth-change":{}},"elicitation":{"form":{},"url":{}},"extensions":{"codex/connection-lease":{}}}}
+{"at":"2026-12-03T13:51:38.133Z","tool":"ask_url","result":{"action":"decline"},"ms":4}
+{"at":"2026-12-03T13:51:38.310Z","tool":"ask_form","result":{"action":"decline"},"ms":8}

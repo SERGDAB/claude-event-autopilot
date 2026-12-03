@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "autopilot": {
+      "command": "node",
+      "args": ["./plugin/bin/autopilot-mcp.mjs"],
+      "cwd": "./",
+      "env": { "AUTOPILOT_MCP_DEADLINE_MS": "50000" }
+    }
+  }
+}

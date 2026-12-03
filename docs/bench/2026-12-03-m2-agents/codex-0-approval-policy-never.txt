@@ -1,0 +1,18 @@
+﻿-- error: Model metadata for `mock-model` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.
+== autopilot_demo [completed]  { "ok": true, "shops": { "nordic-mugs": "http://nordic-mugs.localhost:18088/", "kortkongen": "http://kortkongen.localhost:18088/", "samlerhjornet": "http://samlerhjornet.localhost:18088/" }, "note": "Local demo shops bundled with Autopilot (fake products, fake payments, nothing real is bought)." }
+== hands_start [failed] MCP tool call requires approval, but approval policy is never 
+== browser_navigate [failed] MCP tool call requires approval, but approval policy is never 
+== inbox_create [failed] MCP tool call requires approval, but approval policy is never 
+== vault_new_password [failed]  No hands session. Call hands_start(goal) first.
+== browser_snapshot [failed]  No hands session. Call hands_start(goal) first.
+== browser_act [failed] MCP tool call requires approval, but approval policy is never 
+== browser_act [failed] MCP tool call requires approval, but approval policy is never 
+== browser_act [failed] MCP tool call requires approval, but approval policy is never 
+== inbox_wait [failed]  No hands session. Call hands_start(goal) first.
+== browser_act [failed] MCP tool call requires approval, but approval policy is never 
+== browser_act [failed] MCP tool call requires approval, but approval policy is never 
+== read_page_text [failed]  No hands session. Call hands_start(goal) first.
+== hands_finish [failed] MCP tool call requires approval, but approval policy is never 
+-- agent_message: Sign-up failed; see the tool results.
+-- turn.completed {"input_tokens":0,"cached_input_tokens":0,"cache_write_input_tokens":0,"output_tokens":0,"reasoning_output_tokens":0}
+

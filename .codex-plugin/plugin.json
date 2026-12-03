@@ -1,0 +1,38 @@
+{
+  "name": "autopilot",
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "Hands on the web for Codex: test your own web app in a real browser behind Autopilot's gate (vault logins, purchase PIN, an inbox per site, learned replay).",
+  "author": {
+    "name": "SERGDAB",
+    "url": "https://github.com/SERGDAB"
+  },
+  "homepage": "https://github.com/SERGDAB/claude-event-autopilot",
+  "repository": "https://github.com/SERGDAB/claude-event-autopilot",
+  "keywords": [
+    "browser",
+    "automation",
+    "testing",
+    "web",
+    "mcp"
+  ],
+  "skills": "./plugin/skills/",
+  "mcpServers": "./plugin/codex.mcp.json",
+  "interface": {
+    "displayName": "Autopilot",
+    "shortDescription": "Test and operate your own web app in a real, gated browser",
+    "longDescription": "Autopilot gives Codex a real browser behind a safety gate: logins come from a local vault, purchases wait for your PIN, sign-ups get their own inbox, and a task that worked once is replayed next time without the model. Runs locally, no telemetry.",
+    "developerName": "Autopilot",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use autopilot to test sign-up on http://localhost:3000",
+      "Use autopilot: open the demo shop and add a mug to the cart",
+      "Use autopilot to check the checkout on my staging site"
+    ],
+    "websiteURL": "https://github.com/SERGDAB/claude-event-autopilot"
+  }
+}

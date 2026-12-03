@@ -1,0 +1,1 @@
+{"server": "http://127.0.0.1:7777", "cockpit": "http://127.0.0.1:7777/ (open with: autopilot board)", "hasPin": true, "current": {"id": "t_abc123", "state": "needs_user", "goal": "Buy one Fjord Blue Mug at nordic-mugs.localhost", "source": "mcp", "hands": false}, "queued": [], "handsSession": null}

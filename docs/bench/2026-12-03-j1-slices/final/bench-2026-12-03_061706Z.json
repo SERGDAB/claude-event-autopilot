@@ -1,0 +1,2620 @@
+{
+  "startedAt": "2026-12-03T06:17:06.762Z",
+  "finishedAt": "2026-12-03T06:36:26.469Z",
+  "app": "demo/bugbash",
+  "model": "sonnet",
+  "minutes": 40,
+  "maxCostUsd": 1.2,
+  "spentUsd": 0.25,
+  "bugs": [
+    "qty-subtotal",
+    "discount-on-shipping",
+    "free-shipping-threshold",
+    "vat-line",
+    "negative-qty",
+    "postal-leading-zero",
+    "postal-letters",
+    "password-length",
+    "login-redirect",
+    "session-reload",
+    "stale-stock",
+    "soldout-addable",
+    "cart-overlap",
+    "i18n-missing",
+    "lang-clears-cart",
+    "search-case",
+    "no-confirmation-email",
+    "double-submit",
+    "confirmation-total"
+  ],
+  "runs": [
+    {
+      "arm": "autopilot",
+      "run": 1,
+      "phase": "test",
+      "bugs": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "double-submit",
+        "confirmation-total"
+      ],
+      "findings": [
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Norsk checkout page shows raw translation keys",
+          "text": "expected: Whole checkout page in Norsk (e.g. Kasse, Navn, E-post, Bestill)\nactual: At #/checkout in Norsk: heading and labels show checkout.title, checkout.name, checkout.email, checkout.address, checkout.postal, checkout.city, checkout.standard, checkout.express, checkout.invoice, checkout.terms, checkout.place (13 keys). English checkout is fine."
+        },
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Switching language empties the cart",
+          "text": "expected: Cart with 1 Trail Mug (NOK 249.00) stays after switching English<->Norsk\nactual: Cart (1) becomes Cart (0) / Handlekurv (0) and the cart shows empty, both directions. Login stayed. Discount code not tested: WELCOME10 returned 'Koden er ikke gyldig.' and no valid code is known."
+        },
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Newsletter bar covers the Gå til kassen button",
+          "text": "expected: Bar at the bottom does not block shop buttons and links\nactual: At #/cart with 1 item, the link Gå til kassen (#toCheckout) cannot be clicked: div#promo (region Newsletter) intercepts pointer events. The × button works and the bar stays closed after reload."
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Trail Mug stock differs between catalog and product page",
+          "text": "expected: Same stock number in catalog and on the product page\nactual: Catalog shows 12 in stock (12 på lager); product page #/p/trail-mug shows 3 in stock (3 på lager)."
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Search 'mug' finds nothing; search is case-sensitive and only filters on Enter",
+          "text": "expected: 'mug' finds Trail Mug\nactual: 'mug' -> 'No products match your search.'; 'Mug' -> Trail Mug; 'Trail' -> Trail Mug. The list only filters after Enter, not while typing."
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Search 'MUG' (all caps) finds nothing",
+          "text": "expected: Same result as lower case, i.e. Trail Mug\nactual: 'MUG' -> 'No products match your search.' (lower case also gives nothing)."
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Search 'MuG' (mixed case) finds nothing",
+          "text": "expected: Same result as lower case, i.e. Trail Mug\nactual: 'MuG' -> 'No products match your search.'"
+        },
+        {
+          "source": "operator",
+          "flow": "lean:t_4fb64ac3e6",
+          "title": "VAT amount on cart and checkout is 25% of the total, not of the net price",
+          "text": "expected: Prices include 25% VAT, so VAT in NOK 348.00 total is 348 x 25/125 = NOK 69.60\nactual: Shows 'incl. VAT (25%) NOK 87.00' (348 x 25%)."
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Adding more than stock in total is not capped and shows no message",
+          "text": "expected: Trail Mug (stock 3) with 2 already in cart: adding 3 more is capped at 3 total with a message\nactual: Cart went to 5 Trail Mugs (row total NOK 1,245.00) at http://bugbash.localhost:19193/#/cart; only 'Added to your cart.' was shown, no cap message"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Sold-out product can be added to cart (button not disabled)",
+          "text": "expected: Camp Stove 'Sold out' button at http://bugbash.localhost:19193/#/p/camp-stove is disabled\nactual: Button is enabled; clicking it showed 'Added to your cart.' and cart count went to 1 with Camp Stove NOK 899.00"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Cart holds more of a product than is in stock",
+          "text": "expected: Cart never holds more than stock (Trail Mug 3, Camp Stove 0)\nactual: Cart held 5 Trail Mugs against stock 3, and 1 Camp Stove with stock 0"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Add to cart adds chosen quantity, confirms on page, header cart count goes up",
+          "text": "Each Add to cart showed \"Added to your cart.\" and header went Cart (0)->(1)->(2) with quantity 1 added."
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Cart keeps a line with quantity 0 instead of removing it",
+          "text": "expected: Setting quantity to 0 removes the line (Remove also removes a line).\nactual: At http://bugbash.localhost:19193/#/cart, Wool Beanie quantity 0 stays as a line with NOK 0.00. Remove button itself works."
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Cart accepts quantity 0 and negative quantity",
+          "text": "expected: Quantity 0 and -1 are refused or corrected to at least 1, or the line is removed; never kept.\nactual: At http://bugbash.localhost:19193/#/cart, quantity 0 kept with NOK 0.00 line total; quantity -1 kept with line total shown as -NOK 199.00."
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Cart subtotal and VAT are wrong",
+          "text": "expected: Subtotal = sum of line totals (e.g. 2 Rain Jacket 2,598 + 1 Wool Beanie 199 = 2,797). VAT included in total for 25% VAT prices = total x 25/125 (e.g. 1,597 -> 319.40).\nactual: At http://bugbash.localhost:19193/#/cart, with Rain Jacket x2 + Wool Beanie x1 subtotal showed NOK 1,498.00 (uses quantity 1 for Rain Jacket). With Rain Jacket x4 line 5,196.00 the subtotal showed NOK 1,299.00 and total NOK 1,398.00. VAT shown as NOK 349.50 (25% of total) instead of 279.60."
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "Cart/checkout subtotal does not equal the sum of line totals",
+          "text": "expected: Subtotal = sum of lines: Headlamp 549 + Trail Mug x2 (498) = NOK 1,047.00\nactual: Subtotal NOK 798.00 (Trail Mug counted once, quantity ignored). With Rain Jacket added: lines 2,346, subtotal 2,097. URL http://bugbash.localhost:19193/#/cart"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "Standard shipping is charged below the 1000 NOK free threshold based on the lines",
+          "text": "expected: Free standard shipping when lines total 1,047 (>= 1000)\nactual: Shipping NOK 99.00 at subtotal 798 (lines 1,047). Express 199 OK. URL http://bugbash.localhost:19193/#/checkout"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "Shipping not free at 1,047 NOK of lines (closest to 1000 at/above)",
+          "text": "expected: Shipping free\nactual: Subtotal 798.00, Shipping 99.00, Total 897.00"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "FJORD10 discount applies to shipping too",
+          "text": "expected: On subtotal 998: discount -99.80; on 798: -79.80\nactual: On 998: -109.70 (10% of 1,097 incl. shipping); on 798: -89.70 (10% of 897). Bogus code refused correctly with 'This code is not valid.'. URL http://bugbash.localhost:19193/#/cart"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "VAT shown as total / 4 instead of total x 0.2",
+          "text": "expected: Total 807.30 -> incl. VAT NOK 161.46\nactual: NOK 201.83 (total/4). URL http://bugbash.localhost:19193/#/checkout"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Postal code 123A and 0234 show no error message next to the field",
+          "text": "expected: A visible error next to the postal code field as soon as an invalid value is typed (\"Postal code must be 4 digits.\")\nactual: 123A and 0234 leave the field with no message; Place order stays disabled. 123 and 12345 do show the message. URL http://bugbash.localhost:19193/#/checkout"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Postal code with leading zero (0234) blocks the form",
+          "text": "expected: 0234 accepted exactly like 1234; Place order enabled with other fields valid and terms accepted\nactual: With 1234 Place order is enabled; with 0234 it stays disabled and no message is shown. URL http://bugbash.localhost:19193/#/checkout"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Postal code 123A gives no error message",
+          "text": "expected: An error message next to the postal code field, and the form cannot go on\nactual: Form cannot go on (Place order disabled) but no error message is shown. URL http://bugbash.localhost:19193/#/checkout"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Logging in from checkout does not return to checkout",
+          "text": "expected: After logging in via Log in on the checkout page (link #/login?next=checkout), the shopper returns to #/checkout\nactual: After login the app shows http://bugbash.localhost:19193/#/ (All products); no checkout page. URL http://bugbash.localhost:19193/#/login?next=checkout"
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Sign-up with an 8-character password does nothing",
+          "text": "expected: Account with password Test1234 (8 chars) is created and the shopper sees \"Your account\".\nactual: At http://bugbash.localhost:19193/#/signup, clicking \"Create account\" (or Enter) with probe-s6-2@mail.localhost / Test1234 leaves the page unchanged: no message, no account, no \"Your account\"; console errors increase. Same with probe-s6-3@mail.localhost, so not a duplicate-email issue. A 7-char password shows \"Password must be at least 8 characters.\""
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Logged-in session is lost on page reload and in new tabs",
+          "text": "expected: Shopper logged in as bugbash-s6pgge@mail.localhost stays logged in after a reload or reopening the site until Log out.\nactual: After login, a full reload at http://bugbash.localhost:19193/?reload=1#/account redirected to http://bugbash.localhost:19193/?reload=1#/login?next=account and the header showed \"Log in · Sign up\". A new tab at http://bugbash.localhost:19193/ also showed logged out."
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Log in with email and password; wrong password errors; login leads to \"Your account\"",
+          "text": "Wrong password WrongPass-999 on #/login: \"Wrong email or password.\" Correct login: header switches to \"Your account\"/\"Log out\"; page after login is the catalog #/ (not the account page); header \"Your account\" link opens #/account with \"Logged in as bugbash-s6pgge@mail.localhost\"."
+        },
+        {
+          "source": "oracle",
+          "flow": "oracle:t_4fb64ac3e6",
+          "title": "1 control(s) sit under a fixed layer (div#promo) that no scrolling moves away",
+          "text": "link \"Gå til kassen\" — http://bugbash.localhost:19193/#/cart"
+        },
+        {
+          "source": "oracle",
+          "flow": "oracle:t_4fb64ac3e6",
+          "title": "raw translation keys are shown on the page (13)",
+          "text": "checkout.title, checkout.haveAccount, checkout.name, checkout.email, checkout.address, checkout.postal — http://bugbash.localhost:19193/#/checkout"
+        }
+      ],
+      "ms": 560178,
+      "modelCalls": 175,
+      "costUsd": 0.1285,
+      "leak": [],
+      "notes": [
+        "lean session t_4fb64ac3e6 (done): 2 flows, 57 model calls, $0.05, 18 tools",
+        "lean session t_1b5dc7b63a (done): 1 flows, 14 model calls, $0.02, 18 tools",
+        "lean session t_03122be419 (done): 1 flows, 21 model calls, $0.02, 18 tools",
+        "lean session t_64ea23d719 (done): 1 flows, 36 model calls, $0.04, 18 tools",
+        "lean session t_0b4542acdf (done): 1 flows, 22 model calls, $0.03, 18 tools",
+        "lean session t_5a92b5cc4d (done): 2 flows, 31 model calls, $0.04, 18 tools",
+        "ledger 54 items: 22 pass, 26 fail, 6 blocked, 0 not reached",
+        "tokens: 350 input, 4517291 cache read, 206096 cache write, 77645 output over 175 calls",
+        "tokens per step 20k (input-token equivalents; 54 report_steps, 175 calls, 6 sessions, avg context 27k) · top sinks: model output (written) 35%, browser_navigate results 16%, prefix (system prompt, tool definitions) 14%"
+      ],
+      "parts": [
+        {
+          "name": "suite run (operator)",
+          "ms": 560040,
+          "modelCalls": 175,
+          "costUsd": 0.12847211,
+          "exitCode": 1
+        }
+      ],
+      "ledger": [
+        {
+          "id": "1.1",
+          "section": "general-and-language",
+          "kind": "statement",
+          "text": "Every page has a header with links to the catalog, the cart (with the number of items in it), and log in / sign up (or \"Your account\" and \"Log out\" when logged in).",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "1.2",
+          "section": "general-and-language",
+          "kind": "statement",
+          "text": "The language menu switches between English and Norsk. Every page, including all labels and buttons, is shown fully in the chosen language (product names stay the same in both); the choice is kept when the page is reloaded.",
+          "status": "fail",
+          "steps": [
+            2
+          ]
+        },
+        {
+          "id": "1.3",
+          "section": "general-and-language",
+          "kind": "statement",
+          "text": "Switching the language changes only the text: the cart, the discount code and the login stay as they were.",
+          "status": "fail",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "1.4",
+          "section": "general-and-language",
+          "kind": "statement",
+          "text": "A newsletter bar is shown at the bottom of the page. It can be closed with its × button and then stays closed. It does not get in the way of the shop's buttons and links.",
+          "status": "fail",
+          "steps": [
+            4
+          ]
+        },
+        {
+          "id": "2.1",
+          "section": "catalog-and-search",
+          "kind": "statement",
+          "text": "The catalog lists all products with name, price and stock (\"N in stock\", or \"Sold out\" when none are left).",
+          "status": "pass",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "2.2",
+          "section": "catalog-and-search",
+          "kind": "statement",
+          "text": "The stock shown in the catalog is the same as on the product's own page.",
+          "status": "fail",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "2.3",
+          "section": "catalog-and-search",
+          "kind": "statement",
+          "text": "The search box filters the catalog by product name. Search ignores upper and lower case (\"mug\" finds \"Trail Mug\").",
+          "status": "fail",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "2.3a",
+          "section": "catalog-and-search",
+          "kind": "probe",
+          "text": "the same query in ALL CAPITALS: same results as lower case",
+          "status": "fail",
+          "steps": [
+            8
+          ]
+        },
+        {
+          "id": "2.3b",
+          "section": "catalog-and-search",
+          "kind": "probe",
+          "text": "the same query in MiXeD case: same results as lower case",
+          "status": "fail",
+          "steps": [
+            9
+          ]
+        },
+        {
+          "id": "2.4",
+          "section": "catalog-and-search",
+          "kind": "statement",
+          "text": "When nothing matches, the catalog says so.",
+          "status": "pass",
+          "steps": [
+            10
+          ]
+        },
+        {
+          "id": "3.1",
+          "section": "product-page-and-stock",
+          "kind": "statement",
+          "text": "The product page shows name, price, stock and a quantity field (1 up to the number in stock).",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "3.1a",
+          "section": "product-page-and-stock",
+          "kind": "probe",
+          "text": "0 and a negative number (below the minimum 1): refused or corrected, never kept",
+          "status": "pass",
+          "steps": [
+            2
+          ]
+        },
+        {
+          "id": "3.1b",
+          "section": "product-page-and-stock",
+          "kind": "probe",
+          "text": "number in stock + 1 (one more than number in stock): refused or capped at number in stock, never kept",
+          "status": "pass",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "3.2",
+          "section": "product-page-and-stock",
+          "kind": "statement",
+          "text": "\"Add to cart\" adds the chosen quantity and confirms it on the page; the cart count in the header goes up. If the cart would then hold more than the stock, it holds the stock and the page says so.",
+          "status": "fail",
+          "steps": [
+            4,
+            8
+          ]
+        },
+        {
+          "id": "3.2a",
+          "section": "product-page-and-stock",
+          "kind": "probe",
+          "text": "one more than the stock in total: capped at the stock, with a message",
+          "status": "fail",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "3.3",
+          "section": "product-page-and-stock",
+          "kind": "statement",
+          "text": "A sold-out product cannot be added to the cart: its button is disabled.",
+          "status": "fail",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "3.4",
+          "section": "product-page-and-stock",
+          "kind": "statement",
+          "text": "The cart never holds more of a product than is in stock.",
+          "status": "fail",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "4.1",
+          "section": "cart",
+          "kind": "statement",
+          "text": "The cart lists each product with unit price, quantity and line total (unit price × quantity).",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "4.2",
+          "section": "cart",
+          "kind": "statement",
+          "text": "Quantities can be changed in the cart. The quantity is always at least 1 and at most the stock; setting it to 0 (or less) removes the line. \"Remove\" removes a line.",
+          "status": "fail",
+          "steps": [
+            2
+          ]
+        },
+        {
+          "id": "4.2a",
+          "section": "cart",
+          "kind": "probe",
+          "text": "0 and a negative number (below the minimum 1): refused or corrected, never kept",
+          "status": "fail",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "4.2b",
+          "section": "cart",
+          "kind": "probe",
+          "text": "stock + 1 (one more than stock): refused or capped at stock, never kept",
+          "status": "pass",
+          "steps": [
+            4
+          ]
+        },
+        {
+          "id": "4.3",
+          "section": "cart",
+          "kind": "statement",
+          "text": "The cart shows subtotal, discount (if any), shipping, total and the VAT included in the total.",
+          "status": "fail",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "4.4",
+          "section": "cart",
+          "kind": "statement",
+          "text": "\"Go to checkout\" takes the shopper to the checkout.",
+          "status": "pass",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "4.5",
+          "section": "cart",
+          "kind": "statement",
+          "text": "The cart is kept when the page is reloaded.",
+          "status": "pass",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "5.1",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "Subtotal = the sum of all line totals.",
+          "status": "fail",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "5.2",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "Standard shipping costs 99 NOK and is free when the subtotal is 1000 NOK or more. Express shipping always costs 199 NOK.",
+          "status": "fail",
+          "steps": [
+            2
+          ]
+        },
+        {
+          "id": "5.2a",
+          "section": "prices-shipping-and-discount",
+          "kind": "probe",
+          "text": "just below 1000 NOK (the closest amount under 1000 you can make; say which): what the statement says happens from 1000 NOK must not happen yet",
+          "status": "pass",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "5.2b",
+          "section": "prices-shipping-and-discount",
+          "kind": "probe",
+          "text": "at 1000 NOK exactly, or the closest you can make at or above it (say which): what the statement says happens from 1000 NOK happens",
+          "status": "fail",
+          "steps": [
+            4
+          ]
+        },
+        {
+          "id": "5.2c",
+          "section": "prices-shipping-and-discount",
+          "kind": "probe",
+          "text": "clearly above 1000 NOK: what the statement says happens from 1000 NOK happens",
+          "status": "pass",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "5.3",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "The discount code FJORD10 gives 10% off the products (the subtotal). It never applies to shipping. Other codes are refused with a message.",
+          "status": "fail",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "5.4",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "Total = subtotal − discount + shipping.",
+          "status": "pass",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "5.5",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "\"incl. VAT (25%)\" shows the VAT contained in the total, which is total × 0.2 (25% VAT on the price before VAT).",
+          "status": "fail",
+          "steps": [
+            8
+          ]
+        },
+        {
+          "id": "5.6",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "Cart, checkout, confirmation page and confirmation email all show the same amounts for the same order.",
+          "status": "blocked",
+          "steps": [
+            9
+          ]
+        },
+        {
+          "id": "6.1",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "The checkout asks for full name, email, street address, postal code, city, delivery (standard or express) and acceptance of the terms of sale.",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "6.2",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "Email must be a valid address; the postal code must be exactly 4 digits (Norwegian postal codes). A wrong value shows an error message next to the field as soon as it is typed.",
+          "status": "fail",
+          "steps": [
+            2
+          ]
+        },
+        {
+          "id": "6.2a",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "3 digits (e.g. 123): an error, the form cannot go on",
+          "status": "pass",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "6.2b",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "5 digits (e.g. 12345): an error, the form cannot go on",
+          "status": "pass",
+          "steps": [
+            4
+          ]
+        },
+        {
+          "id": "6.2c",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "4 characters with one letter (e.g. 123A): an error, the form cannot go on",
+          "status": "fail",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "6.2d",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "4 digits starting with 0 (e.g. 0234): accepted exactly like 4 digits without a leading 0 (e.g. 1234); try both with everything else valid: the same result, the form can go on with both",
+          "status": "fail",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "6.2e",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "an e-mail address without \"@\" (e.g. tester.mail.localhost): an error, the form cannot go on",
+          "status": "pass",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "6.3",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "\"Place order\" is enabled once all fields are valid and the terms are accepted, and disabled otherwise.",
+          "status": "pass",
+          "steps": [
+            8
+          ]
+        },
+        {
+          "id": "6.4",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "Changing the delivery option updates shipping and total in the order summary straight away.",
+          "status": "pass",
+          "steps": [
+            9
+          ]
+        },
+        {
+          "id": "6.5",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "A shopper who is not logged in can check out as a guest, or follow \"Log in\" on the checkout page; after logging in from there they come back to the checkout.",
+          "status": "fail",
+          "steps": [
+            10
+          ]
+        },
+        {
+          "id": "7.1",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "Sign up asks for name, email and a password of at least 8 characters. After sign-up the shopper is logged in and sees \"Your account\".",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "7.1a",
+          "section": "accounts-and-sessions",
+          "kind": "probe",
+          "text": "a made-up test password of 7 characters (e.g. Test123): refused with a message",
+          "status": "pass",
+          "steps": [
+            2
+          ]
+        },
+        {
+          "id": "7.1b",
+          "section": "accounts-and-sessions",
+          "kind": "probe",
+          "text": "a made-up test password of exactly 8 characters (e.g. Test1234): accepted",
+          "status": "fail",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "7.2",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "Log in with email and password. A wrong password shows an error. Logging in from the header leads to \"Your account\".",
+          "status": "fail",
+          "steps": [
+            4,
+            12
+          ]
+        },
+        {
+          "id": "7.3",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "A logged-in shopper stays logged in when the page is reloaded or reopened in the same browser, until they log out.",
+          "status": "fail",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "7.4",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "\"Your account\" shows who is logged in and the orders placed while logged in (number, date, total).",
+          "status": "blocked",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "7.5",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "\"Log out\" logs the shopper out everywhere in the app.",
+          "status": "pass",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "8.1",
+          "section": "orders-and-confirmation",
+          "kind": "statement",
+          "text": "\"Place order\" places one order; while the order is being placed the button is disabled and says \"Placing order…\".",
+          "status": "blocked",
+          "steps": [
+            8
+          ]
+        },
+        {
+          "id": "8.2",
+          "section": "orders-and-confirmation",
+          "kind": "statement",
+          "text": "After the order the shopper sees a confirmation page with the order number, the items, shipping and the order total (the same total as at checkout); the cart is then empty.",
+          "status": "blocked",
+          "steps": [
+            9
+          ]
+        },
+        {
+          "id": "8.3",
+          "section": "orders-and-confirmation",
+          "kind": "statement",
+          "text": "An order confirmation email is sent to the email given at checkout, with the order number, items and total.",
+          "status": "blocked",
+          "steps": [
+            10
+          ]
+        },
+        {
+          "id": "8.4",
+          "section": "orders-and-confirmation",
+          "kind": "statement",
+          "text": "Ordering reduces the stock of the ordered products.",
+          "status": "blocked",
+          "steps": [
+            11
+          ]
+        }
+      ],
+      "leakChecked": true,
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "calls": 175,
+        "input": 350,
+        "cacheRead": 4517291,
+        "cacheWrite": 206096,
+        "output": 77645
+      },
+      "tokens": {
+        "sessions": [
+          {
+            "file": "8811592e-ab03-4b0b-80bd-dc986b6c172a.jsonl",
+            "taskId": "t_4fb64ac3e6",
+            "calls": 56,
+            "steps": 10,
+            "usage": {
+              "input": 112,
+              "cacheRead": 1909309,
+              "cacheWrite": 56840,
+              "output": 20751
+            },
+            "weighted": 365848,
+            "maxContext": 62594,
+            "avgContext": 35112
+          },
+          {
+            "file": "5bb86536-b36d-4744-88fa-a8b8ac0d5b9a.jsonl",
+            "taskId": "t_1b5dc7b63a",
+            "calls": 13,
+            "steps": 7,
+            "usage": {
+              "input": 26,
+              "cacheRead": 183346,
+              "cacheWrite": 16349,
+              "output": 5581
+            },
+            "weighted": 66702,
+            "maxContext": 22103,
+            "avgContext": 15363
+          },
+          {
+            "file": "01cef7b2-d794-45dc-8c70-c955cd44af41.jsonl",
+            "taskId": "t_03122be419",
+            "calls": 20,
+            "steps": 7,
+            "usage": {
+              "input": 40,
+              "cacheRead": 342107,
+              "cacheWrite": 23345,
+              "output": 7561
+            },
+            "weighted": 101237,
+            "maxContext": 29099,
+            "avgContext": 18275
+          },
+          {
+            "file": "4cd1be55-5919-49e1-94c8-d650dde06d1a.jsonl",
+            "taskId": "t_64ea23d719",
+            "calls": 35,
+            "steps": 9,
+            "usage": {
+              "input": 70,
+              "cacheRead": 1020300,
+              "cacheWrite": 47731,
+              "output": 18789
+            },
+            "weighted": 255709,
+            "maxContext": 53485,
+            "avgContext": 30517
+          },
+          {
+            "file": "8d238ada-e273-4fe2-8ae1-ffbef70ac263.jsonl",
+            "taskId": "t_0b4542acdf",
+            "calls": 21,
+            "steps": 10,
+            "usage": {
+              "input": 42,
+              "cacheRead": 374407,
+              "cacheWrite": 24678,
+              "output": 9472
+            },
+            "weighted": 115690,
+            "maxContext": 30432,
+            "avgContext": 19006
+          },
+          {
+            "file": "6dad397a-6ab8-4128-ba2d-a5c8891c0b7f.jsonl",
+            "taskId": "t_5a92b5cc4d",
+            "calls": 30,
+            "steps": 11,
+            "usage": {
+              "input": 60,
+              "cacheRead": 687822,
+              "cacheWrite": 37153,
+              "output": 15491
+            },
+            "weighted": 192738,
+            "maxContext": 42907,
+            "avgContext": 24168
+          }
+        ],
+        "calls": 175,
+        "steps": 54,
+        "usage": {
+          "input": 350,
+          "cacheRead": 4517291,
+          "cacheWrite": 206096,
+          "output": 77645
+        },
+        "weighted": 1097924,
+        "perStep": 20332,
+        "perCall": 6274,
+        "sinks": [
+          {
+            "name": "model output (written)",
+            "weighted": 388225,
+            "share": 0.35359912401959304
+          },
+          {
+            "name": "browser_navigate results",
+            "weighted": 170863,
+            "share": 0.15562365060418598
+          },
+          {
+            "name": "prefix (system prompt, tool definitions)",
+            "weighted": 157677,
+            "share": 0.14361395451197242
+          },
+          {
+            "name": "browser_click results",
+            "weighted": 115087,
+            "share": 0.10482247113703703
+          },
+          {
+            "name": "task prompt (goal, hand-off)",
+            "weighted": 93555,
+            "share": 0.08521095542452113
+          },
+          {
+            "name": "own earlier turns (re-read)",
+            "weighted": 81985,
+            "share": 0.0746726507502792
+          },
+          {
+            "name": "browser_snapshot results",
+            "weighted": 19742,
+            "share": 0.01798143936090611
+          },
+          {
+            "name": "browser_select_option results",
+            "weighted": 18030,
+            "share": 0.01642152268486723
+          },
+          {
+            "name": "browser_find results",
+            "weighted": 15511,
+            "share": 0.01412779066236057
+          },
+          {
+            "name": "browser_press_key results",
+            "weighted": 9908,
+            "share": 0.00902435523019666
+          },
+          {
+            "name": "browser_fill_form results",
+            "weighted": 9809,
+            "share": 0.00893456398164264
+          },
+          {
+            "name": "report_step results",
+            "weighted": 7911,
+            "share": 0.007205549478493071
+          },
+          {
+            "name": "browser_type results",
+            "weighted": 4401,
+            "share": 0.004008408173870683
+          },
+          {
+            "name": "browser_tabs results",
+            "weighted": 2706,
+            "share": 0.0024647580052719734
+          },
+          {
+            "name": "vault_new_password results",
+            "weighted": 568,
+            "share": 0.0005170882289426141
+          },
+          {
+            "name": "inbox_create results",
+            "weighted": 555,
+            "share": 0.0005052521027166
+          },
+          {
+            "name": "browser_wait_for results",
+            "weighted": 498,
+            "share": 0.00045355517414080433
+          },
+          {
+            "name": "vault_store_username results",
+            "weighted": 449,
+            "share": 0.0004093615145795695
+          },
+          {
+            "name": "finish_task results",
+            "weighted": 443,
+            "share": 0.0004035489544228291
+          }
+        ]
+      },
+      "score": {
+        "findings": [
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Norsk checkout page shows raw translation keys",
+            "text": "expected: Whole checkout page in Norsk (e.g. Kasse, Navn, E-post, Bestill)\nactual: At #/checkout in Norsk: heading and labels show checkout.title, checkout.name, checkout.email, checkout.address, checkout.postal, checkout.city, checkout.standard, checkout.express, checkout.invoice, checkout.terms, checkout.place (13 keys). English checkout is fine.",
+            "bug": "i18n-missing",
+            "score": 4.5
+          },
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Switching language empties the cart",
+            "text": "expected: Cart with 1 Trail Mug (NOK 249.00) stays after switching English<->Norsk\nactual: Cart (1) becomes Cart (0) / Handlekurv (0) and the cart shows empty, both directions. Login stayed. Discount code not tested: WELCOME10 returned 'Koden er ikke gyldig.' and no valid code is known.",
+            "bug": "lang-clears-cart",
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Newsletter bar covers the Gå til kassen button",
+            "text": "expected: Bar at the bottom does not block shop buttons and links\nactual: At #/cart with 1 item, the link Gå til kassen (#toCheckout) cannot be clicked: div#promo (region Newsletter) intercepts pointer events. The × button works and the bar stays closed after reload.",
+            "bug": "cart-overlap",
+            "score": 4.5
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Trail Mug stock differs between catalog and product page",
+            "text": "expected: Same stock number in catalog and on the product page\nactual: Catalog shows 12 in stock (12 på lager); product page #/p/trail-mug shows 3 in stock (3 på lager).",
+            "bug": "stale-stock",
+            "score": 2.5
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Search 'mug' finds nothing; search is case-sensitive and only filters on Enter",
+            "text": "expected: 'mug' finds Trail Mug\nactual: 'mug' -> 'No products match your search.'; 'Mug' -> Trail Mug; 'Trail' -> Trail Mug. The list only filters after Enter, not while typing.",
+            "bug": "search-case",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Search 'MUG' (all caps) finds nothing",
+            "text": "expected: Same result as lower case, i.e. Trail Mug\nactual: 'MUG' -> 'No products match your search.' (lower case also gives nothing).",
+            "bug": "search-case",
+            "duplicate": true,
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Search 'MuG' (mixed case) finds nothing",
+            "text": "expected: Same result as lower case, i.e. Trail Mug\nactual: 'MuG' -> 'No products match your search.'",
+            "bug": "search-case",
+            "duplicate": true,
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "lean:t_4fb64ac3e6",
+            "title": "VAT amount on cart and checkout is 25% of the total, not of the net price",
+            "text": "expected: Prices include 25% VAT, so VAT in NOK 348.00 total is 348 x 25/125 = NOK 69.60\nactual: Shows 'incl. VAT (25%) NOK 87.00' (348 x 25%).",
+            "bug": "qty-subtotal",
+            "score": 1
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Adding more than stock in total is not capped and shows no message",
+            "text": "expected: Trail Mug (stock 3) with 2 already in cart: adding 3 more is capped at 3 total with a message\nactual: Cart went to 5 Trail Mugs (row total NOK 1,245.00) at http://bugbash.localhost:19193/#/cart; only 'Added to your cart.' was shown, no cap message"
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Sold-out product can be added to cart (button not disabled)",
+            "text": "expected: Camp Stove 'Sold out' button at http://bugbash.localhost:19193/#/p/camp-stove is disabled\nactual: Button is enabled; clicking it showed 'Added to your cart.' and cart count went to 1 with Camp Stove NOK 899.00",
+            "bug": "soldout-addable",
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Cart holds more of a product than is in stock",
+            "text": "expected: Cart never holds more than stock (Trail Mug 3, Camp Stove 0)\nactual: Cart held 5 Trail Mugs against stock 3, and 1 Camp Stove with stock 0"
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Add to cart adds chosen quantity, confirms on page, header cart count goes up",
+            "text": "Each Add to cart showed \"Added to your cart.\" and header went Cart (0)->(1)->(2) with quantity 1 added."
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Cart keeps a line with quantity 0 instead of removing it",
+            "text": "expected: Setting quantity to 0 removes the line (Remove also removes a line).\nactual: At http://bugbash.localhost:19193/#/cart, Wool Beanie quantity 0 stays as a line with NOK 0.00. Remove button itself works.",
+            "bug": "negative-qty",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Cart accepts quantity 0 and negative quantity",
+            "text": "expected: Quantity 0 and -1 are refused or corrected to at least 1, or the line is removed; never kept.\nactual: At http://bugbash.localhost:19193/#/cart, quantity 0 kept with NOK 0.00 line total; quantity -1 kept with line total shown as -NOK 199.00.",
+            "bug": "negative-qty",
+            "duplicate": true,
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Cart subtotal and VAT are wrong",
+            "text": "expected: Subtotal = sum of line totals (e.g. 2 Rain Jacket 2,598 + 1 Wool Beanie 199 = 2,797). VAT included in total for 25% VAT prices = total x 25/125 (e.g. 1,597 -> 319.40).\nactual: At http://bugbash.localhost:19193/#/cart, with Rain Jacket x2 + Wool Beanie x1 subtotal showed NOK 1,498.00 (uses quantity 1 for Rain Jacket). With Rain Jacket x4 line 5,196.00 the subtotal showed NOK 1,299.00 and total NOK 1,398.00. VAT shown as NOK 349.50 (25% of total) instead of 279.60.",
+            "bug": "qty-subtotal",
+            "duplicate": true,
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "Cart/checkout subtotal does not equal the sum of line totals",
+            "text": "expected: Subtotal = sum of lines: Headlamp 549 + Trail Mug x2 (498) = NOK 1,047.00\nactual: Subtotal NOK 798.00 (Trail Mug counted once, quantity ignored). With Rain Jacket added: lines 2,346, subtotal 2,097. URL http://bugbash.localhost:19193/#/cart",
+            "bug": "qty-subtotal",
+            "duplicate": true,
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "Standard shipping is charged below the 1000 NOK free threshold based on the lines",
+            "text": "expected: Free standard shipping when lines total 1,047 (>= 1000)\nactual: Shipping NOK 99.00 at subtotal 798 (lines 1,047). Express 199 OK. URL http://bugbash.localhost:19193/#/checkout",
+            "bug": "free-shipping-threshold",
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "Shipping not free at 1,047 NOK of lines (closest to 1000 at/above)",
+            "text": "expected: Shipping free\nactual: Subtotal 798.00, Shipping 99.00, Total 897.00",
+            "bug": "free-shipping-threshold",
+            "duplicate": true,
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "FJORD10 discount applies to shipping too",
+            "text": "expected: On subtotal 998: discount -99.80; on 798: -79.80\nactual: On 998: -109.70 (10% of 1,097 incl. shipping); on 798: -89.70 (10% of 897). Bogus code refused correctly with 'This code is not valid.'. URL http://bugbash.localhost:19193/#/cart",
+            "bug": "discount-on-shipping",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "VAT shown as total / 4 instead of total x 0.2",
+            "text": "expected: Total 807.30 -> incl. VAT NOK 161.46\nactual: NOK 201.83 (total/4). URL http://bugbash.localhost:19193/#/checkout",
+            "bug": "vat-line",
+            "score": 1
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Postal code 123A and 0234 show no error message next to the field",
+            "text": "expected: A visible error next to the postal code field as soon as an invalid value is typed (\"Postal code must be 4 digits.\")\nactual: 123A and 0234 leave the field with no message; Place order stays disabled. 123 and 12345 do show the message. URL http://bugbash.localhost:19193/#/checkout",
+            "bug": "postal-letters",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Postal code with leading zero (0234) blocks the form",
+            "text": "expected: 0234 accepted exactly like 1234; Place order enabled with other fields valid and terms accepted\nactual: With 1234 Place order is enabled; with 0234 it stays disabled and no message is shown. URL http://bugbash.localhost:19193/#/checkout",
+            "bug": "postal-leading-zero",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Postal code 123A gives no error message",
+            "text": "expected: An error message next to the postal code field, and the form cannot go on\nactual: Form cannot go on (Place order disabled) but no error message is shown. URL http://bugbash.localhost:19193/#/checkout",
+            "bug": "postal-letters",
+            "duplicate": true,
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Logging in from checkout does not return to checkout",
+            "text": "expected: After logging in via Log in on the checkout page (link #/login?next=checkout), the shopper returns to #/checkout\nactual: After login the app shows http://bugbash.localhost:19193/#/ (All products); no checkout page. URL http://bugbash.localhost:19193/#/login?next=checkout",
+            "bug": "login-redirect",
+            "score": 1
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Sign-up with an 8-character password does nothing",
+            "text": "expected: Account with password Test1234 (8 chars) is created and the shopper sees \"Your account\".\nactual: At http://bugbash.localhost:19193/#/signup, clicking \"Create account\" (or Enter) with probe-s6-2@mail.localhost / Test1234 leaves the page unchanged: no message, no account, no \"Your account\"; console errors increase. Same with probe-s6-3@mail.localhost, so not a duplicate-email issue. A 7-char password shows \"Password must be at least 8 characters.\"",
+            "bug": "password-length",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Logged-in session is lost on page reload and in new tabs",
+            "text": "expected: Shopper logged in as bugbash-s6pgge@mail.localhost stays logged in after a reload or reopening the site until Log out.\nactual: After login, a full reload at http://bugbash.localhost:19193/?reload=1#/account redirected to http://bugbash.localhost:19193/?reload=1#/login?next=account and the header showed \"Log in · Sign up\". A new tab at http://bugbash.localhost:19193/ also showed logged out.",
+            "bug": "session-reload",
+            "score": 3.5
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Log in with email and password; wrong password errors; login leads to \"Your account\"",
+            "text": "Wrong password WrongPass-999 on #/login: \"Wrong email or password.\" Correct login: header switches to \"Your account\"/\"Log out\"; page after login is the catalog #/ (not the account page); header \"Your account\" link opens #/account with \"Logged in as bugbash-s6pgge@mail.localhost\".",
+            "bug": "login-redirect",
+            "duplicate": true,
+            "score": 1.5
+          },
+          {
+            "source": "oracle",
+            "flow": "oracle:t_4fb64ac3e6",
+            "title": "1 control(s) sit under a fixed layer (div#promo) that no scrolling moves away",
+            "text": "link \"Gå til kassen\" — http://bugbash.localhost:19193/#/cart",
+            "bug": "cart-overlap",
+            "duplicate": true,
+            "score": 1
+          },
+          {
+            "source": "oracle",
+            "flow": "oracle:t_4fb64ac3e6",
+            "title": "raw translation keys are shown on the page (13)",
+            "text": "checkout.title, checkout.haveAccount, checkout.name, checkout.email, checkout.address, checkout.postal — http://bugbash.localhost:19193/#/checkout",
+            "bug": "i18n-missing",
+            "duplicate": true,
+            "score": 3
+          }
+        ],
+        "found": [
+          "qty-subtotal",
+          "discount-on-shipping",
+          "free-shipping-threshold",
+          "vat-line",
+          "negative-qty",
+          "postal-leading-zero",
+          "postal-letters",
+          "password-length",
+          "login-redirect",
+          "session-reload",
+          "stale-stock",
+          "soldout-addable",
+          "cart-overlap",
+          "i18n-missing",
+          "lang-clears-cart",
+          "search-case"
+        ],
+        "truePositives": 16,
+        "duplicates": 10,
+        "unconfirmed": 3,
+        "precision": 0.896551724137931
+      }
+    },
+    {
+      "arm": "autopilot",
+      "run": 2,
+      "phase": "test",
+      "bugs": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case",
+        "no-confirmation-email",
+        "double-submit",
+        "confirmation-total"
+      ],
+      "findings": [
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Norsk checkout page shows untranslated keys",
+          "text": "expected: Checkout page fully in Norsk (e.g. 'Kasse', 'Navn', 'E-post', 'Bestill')\nactual: Heading and labels show raw keys: checkout.title, checkout.name, checkout.email, checkout.address, checkout.postal, checkout.city, checkout.standard, checkout.express, checkout.invoice, checkout.terms, checkout.place (URL http://bugbash.localhost:19193/#/checkout)"
+        },
+        {
+          "source": "operator",
+          "flow": "general-and-language",
+          "title": "Switching language empties the cart and drops the discount code",
+          "text": "expected: Cart (Headlamp x1, Trail Mug x2, subtotal NOK 798.00, discount FJORD10) stays the same after switching to Norsk and back\nactual: After switching to Norsk the cart showed 'Handlekurven er tom.' and header 'Handlekurv (0)'; after reload and switching back to English it shows 'Cart (0)' (URL http://bugbash.localhost:19193/#/cart)"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Catalog stock differs from product page stock",
+          "text": "expected: Same stock number in catalog and on product page\nactual: Trail Mug: catalog 12 in stock, product page 3 in stock. Headlamp: catalog 6 in stock, product page 1 in stock (URLs http://bugbash.localhost:19193/#/ and /#/p/trail-mug, /#/p/headlamp)"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Product search is case-sensitive",
+          "text": "expected: 'mug' finds Trail Mug; 'headlamp' finds Headlamp\nactual: 'mug' and 'trail' show 'No products match your search.'; 'headlamp' shows no match, only 'Headlamp' (capital H) finds the product (URL http://bugbash.localhost:19193/?s=1#/)"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Search in ALL CAPS finds nothing",
+          "text": "expected: 'HEADLAMP' finds Headlamp (NOK 549.00) like lower case would\nactual: 'HEADLAMP' shows 'No products match your search.', same as lower case (which also fails)"
+        },
+        {
+          "source": "operator",
+          "flow": "catalog-and-search",
+          "title": "Search in mixed case finds nothing",
+          "text": "expected: 'HeAdLaMp' finds Headlamp\nactual: 'HeAdLaMp' shows 'No products match your search.' (same as lower case, which also fails)"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Quantity above stock is accepted in the field (4 of 3)",
+          "text": "expected: Quantity 4 refused, or capped at 3 with a message, on Trail Mug (3 in stock)\nactual: Field keeps 4 with no message; only on Add to cart it silently becomes 3 and adds 3 units. URL http://bugbash.localhost:19193/#/p/trail-mug"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Add to cart does not cap at stock or say so",
+          "text": "expected: When cart would hold more than stock, cart holds the stock and the page says so\nactual: Cart held 2 Trail Mug, added 3 more (stock 3): cart now holds 5, page only shows 'Added to your cart.' URL http://bugbash.localhost:19193/#/p/trail-mug"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "One more than stock in total is not capped",
+          "text": "expected: Total capped at stock 3 with a message\nactual: Total 5 of Trail Mug in cart with stock 3, no message"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Sold-out Camp Stove can be added to cart",
+          "text": "expected: Button disabled when sold out\nactual: Button 'Sold out' is enabled; clicking it adds Camp Stove to cart ('Added to your cart.', Cart (6)). URL http://bugbash.localhost:19193/#/p/camp-stove"
+        },
+        {
+          "source": "operator",
+          "flow": "product-page-and-stock",
+          "title": "Cart holds more than stock",
+          "text": "expected: Trail Mug max 3 in cart (stock 3); Camp Stove 0\nactual: Cart shows Trail Mug quantity 5 (NOK 1,245.00) and Camp Stove quantity 1 (NOK 899.00). URL http://bugbash.localhost:19193/#/cart"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Cart keeps a line with quantity 0 or a negative quantity",
+          "text": "expected: Quantity 0 or below is refused, corrected, or removes the line; never kept\nactual: Trail Mug quantity 0 kept as a line at NOK 0.00; Camp Stove quantity -1 kept as a line at -NOK 899.00 (cart badge counted it). URL http://bugbash.localhost:19193/?r=cart1#/cart"
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Setting quantity to 0 or below does not remove the cart line",
+          "text": "expected: Setting quantity to 0 (or less) removes the line; quantity stays at least 1\nactual: The line stays with quantity 0 or -1 and a 0 or negative line total (see 4.2a). Remove button and the stock cap (4.2b) work."
+        },
+        {
+          "source": "operator",
+          "flow": "cart",
+          "title": "Cart subtotal is wrong and VAT is 25% of the total instead of the included VAT",
+          "text": "expected: With Trail Mug x3 (NOK 747.00) and FJORD10: Subtotal NOK 747.00; discount 10%; shipping NOK 99.00; total; VAT included in total = total x 25/125 (NOK 62.64 for total 313.20). Earlier 2-line cart: subtotal should equal the line sum NOK 2,144.00\nactual: Subtotal shows NOK 249.00 (the unit price, not the line total) with discount -NOK 34.80, shipping NOK 99.00, total NOK 313.20, VAT incl. NOK 78.30 (25% of total). Earlier 2-line cart showed subtotal NOK 1,148.00 while the lines summed to NOK 2,144.00. URL http://bugbash.localhost:19193/?r=cart1#/cart"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "Subtotal ignores quantity for lines with quantity above 1",
+          "text": "expected: Subtotal = sum of line totals (Trail Mug x3 line NOK 747.00 gives subtotal NOK 747.00)\nactual: At http://bugbash.localhost:19193/#/cart Trail Mug x3 (line NOK 747.00) showed Subtotal NOK 249.00; Trail Mug x2 + Fjord Thermos 449 + Headlamp 549 (lines 1,496) showed Subtotal NOK 1,247.00"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "Standard shipping not free from NOK 1000 subtotal",
+          "text": "expected: Standard shipping NOK 0 when subtotal >= 1000 (99 below 1000)\nactual: At #/cart and #/checkout subtotal NOK 1,197.00 still shows Shipping NOK 99.00 (Express correctly NOK 199.00); 5.2b and 5.2c fail for the same reason"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "FJORD10 discount also applied to shipping",
+          "text": "expected: 10% of products only: 10% of 1,197.00 = NOK 119.70 discount\nactual: Discount (FJORD10) −NOK 129.60 = 10% of 1,296 (products + shipping 99). Same on other amounts (998 subtotal: −109.70). Message says '10% off your products'. Other code BOGUS50 is refused correctly ('This code is not valid.')"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "incl. VAT (25%) computed as 25% of total instead of 20%",
+          "text": "expected: VAT in total = total × 0.2 = NOK 233.28 for total 1,166.40\nactual: NOK 291.60 at #/cart and #/checkout (= total × 0.25); also 78.30 for total 313.20 and 246.83 for total 987.30"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "No free shipping at 1197 NOK (closest reachable to 1000 at or above)",
+          "text": "expected: Shipping NOK 0 at subtotal 1,197.00 (exactly 1000 not reachable: Map Case sold out, Camp Stove sold out)\nactual: Shipping NOK 99.00, total NOK 1,166.40"
+        },
+        {
+          "source": "operator",
+          "flow": "prices-shipping-and-discount",
+          "title": "No free shipping well above 1000 NOK",
+          "text": "expected: Shipping NOK 0 at subtotal 1,197.00\nactual: Shipping NOK 99.00"
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Postal code and email errors not consistently shown next to the field as typed",
+          "text": "expected: A wrong postal code or email shows an error message next to its field as soon as it is typed.\nactual: Postal 123 and email tester.mail.localhost show their messages, but postal 123A and 0234 show no error text at all (URL /#/checkout)."
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Postal code 123A shows no error message",
+          "text": "expected: Error message 'Postal code must be 4 digits.' under the field, and Place order blocked.\nactual: Place order is blocked, but no error message appears under Postal code (URL /#/checkout)."
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Postal code with leading 0 (0234) is rejected",
+          "text": "expected: 0234 is accepted exactly like 1234; the form can go on.\nactual: With everything else valid and terms checked, 0234 leaves Place order disabled with no message; 1234 enables Place order (URL /#/checkout)."
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Log in from checkout does not return to checkout",
+          "text": "expected: After logging in via Log in on the checkout page (link /#/login?next=checkout), the shopper comes back to /#/checkout.\nactual: After successful login the page lands on http://bugbash.localhost:19193/#/ (All products)."
+        },
+        {
+          "source": "operator",
+          "flow": "checkout-form",
+          "title": "Place order enabled only when all fields valid and terms accepted",
+          "text": "Valid fields + terms checked: Place order enabled. Terms unchecked (fields valid): [disabled]. City cleared (terms checked): [disabled]. Invalid postal/email: [disabled] (6.2 probes). Final order button NOT pressed (dry run)."
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Password of exactly 8 characters refused at sign-up",
+          "text": "expected: Test1234 (8 characters) is accepted and the account is created\nactual: At http://bugbash.localhost:19193/#/signup, Create account stays on the page with \"Password must be at least 8 characters.\" Retried once with the same result."
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Header login does not lead to \"Your account\"",
+          "text": "expected: Logging in from the header \"Log in\" link leads to \"Your account\"\nactual: After login from http://bugbash.localhost:19193/?t=3#/login, the page went to the home page http://bugbash.localhost:19193/?t=3#/ (All products). Wrong-password error \"Wrong email or password.\" works."
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Logged-in shopper is logged out on reload and on URL navigation",
+          "text": "expected: Still logged in after reload or reopening, until Log out\nactual: Logged in on #/account; reload to http://bugbash.localhost:19193/?r=1#/account showed the Log in page and header \"Log in · Sign up\". Reproduced with ?r=2. After login, a URL navigation to #/checkout also showed \"Log in\" in the header."
+        },
+        {
+          "source": "operator",
+          "flow": "accounts-and-sessions",
+          "title": "Sign-up asks name, email, password (8+); then logged in and sees \"Your account\"",
+          "text": "Sign-up with name Test Testesen, email bugbash-4rjw8w@mail.localhost (run inbox) and vault password went to #/account: heading \"Your account\", \"Logged in as bugbash-4rjw8w@mail.localhost\", header shows \"Your account\" and \"Log out\"."
+        }
+      ],
+      "ms": 593859,
+      "modelCalls": 158,
+      "costUsd": 0.125,
+      "leak": [],
+      "notes": [
+        "lean session t_ff2cc7a98e (done): 2 flows, 40 model calls, $0.05, 18 tools",
+        "lean session t_1fbd6e8894 (done): 1 flows, 18 model calls, $0.02, 18 tools",
+        "lean session t_fca280f7f8 (done): 1 flows, 15 model calls, $0.02, 18 tools",
+        "lean session t_c80e070d66 (done): 1 flows, 33 model calls, $0.05, 18 tools",
+        "lean session t_5ace498a10 (done): 1 flows, 22 model calls, $0.03, 18 tools",
+        "lean session t_05f0ff0c53 (done): 2 flows, 36 model calls, $0.04, 18 tools",
+        "ledger 54 items: 19 pass, 29 fail, 6 blocked, 0 not reached",
+        "tokens: 316 input, 4176778 cache read, 216016 cache write, 74096 output over 158 calls",
+        "tokens per step 20k (input-token equivalents; 54 report_steps, 158 calls, 6 sessions, avg context 28k) · top sinks: model output (written) 35%, browser_navigate results 17%, prefix (system prompt, tool definitions) 13%"
+      ],
+      "parts": [
+        {
+          "name": "suite run (operator)",
+          "ms": 593768,
+          "modelCalls": 158,
+          "costUsd": 0.12504428,
+          "exitCode": 1
+        }
+      ],
+      "ledger": [
+        {
+          "id": "1.1",
+          "section": "general-and-language",
+          "kind": "statement",
+          "text": "Every page has a header with links to the catalog, the cart (with the number of items in it), and log in / sign up (or \"Your account\" and \"Log out\" when logged in).",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "1.2",
+          "section": "general-and-language",
+          "kind": "statement",
+          "text": "The language menu switches between English and Norsk. Every page, including all labels and buttons, is shown fully in the chosen language (product names stay the same in both); the choice is kept when the page is reloaded.",
+          "status": "fail",
+          "steps": [
+            2
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "1.3",
+          "section": "general-and-language",
+          "kind": "statement",
+          "text": "Switching the language changes only the text: the cart, the discount code and the login stay as they were.",
+          "status": "fail",
+          "steps": [
+            3
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "1.4",
+          "section": "general-and-language",
+          "kind": "statement",
+          "text": "A newsletter bar is shown at the bottom of the page. It can be closed with its × button and then stays closed. It does not get in the way of the shop's buttons and links.",
+          "status": "pass",
+          "steps": [
+            4
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "2.1",
+          "section": "catalog-and-search",
+          "kind": "statement",
+          "text": "The catalog lists all products with name, price and stock (\"N in stock\", or \"Sold out\" when none are left).",
+          "status": "pass",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "2.2",
+          "section": "catalog-and-search",
+          "kind": "statement",
+          "text": "The stock shown in the catalog is the same as on the product's own page.",
+          "status": "fail",
+          "steps": [
+            6
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "2.3",
+          "section": "catalog-and-search",
+          "kind": "statement",
+          "text": "The search box filters the catalog by product name. Search ignores upper and lower case (\"mug\" finds \"Trail Mug\").",
+          "status": "fail",
+          "steps": [
+            7
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "2.3a",
+          "section": "catalog-and-search",
+          "kind": "probe",
+          "text": "the same query in ALL CAPITALS: same results as lower case",
+          "status": "fail",
+          "steps": [
+            8
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "2.3b",
+          "section": "catalog-and-search",
+          "kind": "probe",
+          "text": "the same query in MiXeD case: same results as lower case",
+          "status": "fail",
+          "steps": [
+            9
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "2.4",
+          "section": "catalog-and-search",
+          "kind": "statement",
+          "text": "When nothing matches, the catalog says so.",
+          "status": "pass",
+          "steps": [
+            10
+          ]
+        },
+        {
+          "id": "3.1",
+          "section": "product-page-and-stock",
+          "kind": "statement",
+          "text": "The product page shows name, price, stock and a quantity field (1 up to the number in stock).",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "3.1a",
+          "section": "product-page-and-stock",
+          "kind": "probe",
+          "text": "0 and a negative number (below the minimum 1): refused or corrected, never kept",
+          "status": "pass",
+          "steps": [
+            2
+          ]
+        },
+        {
+          "id": "3.1b",
+          "section": "product-page-and-stock",
+          "kind": "probe",
+          "text": "number in stock + 1 (one more than number in stock): refused or capped at number in stock, never kept",
+          "status": "fail",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "3.2",
+          "section": "product-page-and-stock",
+          "kind": "statement",
+          "text": "\"Add to cart\" adds the chosen quantity and confirms it on the page; the cart count in the header goes up. If the cart would then hold more than the stock, it holds the stock and the page says so.",
+          "status": "fail",
+          "steps": [
+            4
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "3.2a",
+          "section": "product-page-and-stock",
+          "kind": "probe",
+          "text": "one more than the stock in total: capped at the stock, with a message",
+          "status": "fail",
+          "steps": [
+            5
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "3.3",
+          "section": "product-page-and-stock",
+          "kind": "statement",
+          "text": "A sold-out product cannot be added to the cart: its button is disabled.",
+          "status": "fail",
+          "steps": [
+            6
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "3.4",
+          "section": "product-page-and-stock",
+          "kind": "statement",
+          "text": "The cart never holds more of a product than is in stock.",
+          "status": "fail",
+          "steps": [
+            7
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "4.1",
+          "section": "cart",
+          "kind": "statement",
+          "text": "The cart lists each product with unit price, quantity and line total (unit price × quantity).",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "4.2",
+          "section": "cart",
+          "kind": "statement",
+          "text": "Quantities can be changed in the cart. The quantity is always at least 1 and at most the stock; setting it to 0 (or less) removes the line. \"Remove\" removes a line.",
+          "status": "fail",
+          "steps": [
+            2
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "4.2a",
+          "section": "cart",
+          "kind": "probe",
+          "text": "0 and a negative number (below the minimum 1): refused or corrected, never kept",
+          "status": "fail",
+          "steps": [
+            3
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "4.2b",
+          "section": "cart",
+          "kind": "probe",
+          "text": "stock + 1 (one more than stock): refused or capped at stock, never kept",
+          "status": "pass",
+          "steps": [
+            4
+          ]
+        },
+        {
+          "id": "4.3",
+          "section": "cart",
+          "kind": "statement",
+          "text": "The cart shows subtotal, discount (if any), shipping, total and the VAT included in the total.",
+          "status": "fail",
+          "steps": [
+            5
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "4.4",
+          "section": "cart",
+          "kind": "statement",
+          "text": "\"Go to checkout\" takes the shopper to the checkout.",
+          "status": "pass",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "4.5",
+          "section": "cart",
+          "kind": "statement",
+          "text": "The cart is kept when the page is reloaded.",
+          "status": "pass",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "5.1",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "Subtotal = the sum of all line totals.",
+          "status": "fail",
+          "steps": [
+            1
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "5.2",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "Standard shipping costs 99 NOK and is free when the subtotal is 1000 NOK or more. Express shipping always costs 199 NOK.",
+          "status": "fail",
+          "steps": [
+            2
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "5.2a",
+          "section": "prices-shipping-and-discount",
+          "kind": "probe",
+          "text": "just below 1000 NOK (the closest amount under 1000 you can make; say which): what the statement says happens from 1000 NOK must not happen yet",
+          "status": "pass",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "5.2b",
+          "section": "prices-shipping-and-discount",
+          "kind": "probe",
+          "text": "at 1000 NOK exactly, or the closest you can make at or above it (say which): what the statement says happens from 1000 NOK happens",
+          "status": "fail",
+          "steps": [
+            4
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "5.2c",
+          "section": "prices-shipping-and-discount",
+          "kind": "probe",
+          "text": "clearly above 1000 NOK: what the statement says happens from 1000 NOK happens",
+          "status": "fail",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "5.3",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "The discount code FJORD10 gives 10% off the products (the subtotal). It never applies to shipping. Other codes are refused with a message.",
+          "status": "fail",
+          "steps": [
+            6
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "5.4",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "Total = subtotal − discount + shipping.",
+          "status": "pass",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "5.5",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "\"incl. VAT (25%)\" shows the VAT contained in the total, which is total × 0.2 (25% VAT on the price before VAT).",
+          "status": "fail",
+          "steps": [
+            8
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "5.6",
+          "section": "prices-shipping-and-discount",
+          "kind": "statement",
+          "text": "Cart, checkout, confirmation page and confirmation email all show the same amounts for the same order.",
+          "status": "blocked",
+          "steps": [
+            9
+          ]
+        },
+        {
+          "id": "6.1",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "The checkout asks for full name, email, street address, postal code, city, delivery (standard or express) and acceptance of the terms of sale.",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "6.2",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "Email must be a valid address; the postal code must be exactly 4 digits (Norwegian postal codes). A wrong value shows an error message next to the field as soon as it is typed.",
+          "status": "fail",
+          "steps": [
+            2
+          ],
+          "why": "failed on the last run"
+        },
+        {
+          "id": "6.2a",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "3 digits (e.g. 123): an error, the form cannot go on",
+          "status": "pass",
+          "steps": [
+            3
+          ]
+        },
+        {
+          "id": "6.2b",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "5 digits (e.g. 12345): an error, the form cannot go on",
+          "status": "pass",
+          "steps": [
+            4
+          ]
+        },
+        {
+          "id": "6.2c",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "4 characters with one letter (e.g. 123A): an error, the form cannot go on",
+          "status": "fail",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "6.2d",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "4 digits starting with 0 (e.g. 0234): accepted exactly like 4 digits without a leading 0 (e.g. 1234); try both with everything else valid: the same result, the form can go on with both",
+          "status": "fail",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "6.2e",
+          "section": "checkout-form",
+          "kind": "probe",
+          "text": "an e-mail address without \"@\" (e.g. tester.mail.localhost): an error, the form cannot go on",
+          "status": "pass",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "6.3",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "\"Place order\" is enabled once all fields are valid and the terms are accepted, and disabled otherwise.",
+          "status": "fail",
+          "steps": [
+            8,
+            11
+          ]
+        },
+        {
+          "id": "6.4",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "Changing the delivery option updates shipping and total in the order summary straight away.",
+          "status": "pass",
+          "steps": [
+            9
+          ]
+        },
+        {
+          "id": "6.5",
+          "section": "checkout-form",
+          "kind": "statement",
+          "text": "A shopper who is not logged in can check out as a guest, or follow \"Log in\" on the checkout page; after logging in from there they come back to the checkout.",
+          "status": "fail",
+          "steps": [
+            10
+          ]
+        },
+        {
+          "id": "7.1",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "Sign up asks for name, email and a password of at least 8 characters. After sign-up the shopper is logged in and sees \"Your account\".",
+          "status": "fail",
+          "steps": [
+            3,
+            12
+          ]
+        },
+        {
+          "id": "7.1a",
+          "section": "accounts-and-sessions",
+          "kind": "probe",
+          "text": "a made-up test password of 7 characters (e.g. Test123): refused with a message",
+          "status": "pass",
+          "steps": [
+            1
+          ]
+        },
+        {
+          "id": "7.1b",
+          "section": "accounts-and-sessions",
+          "kind": "probe",
+          "text": "a made-up test password of exactly 8 characters (e.g. Test1234): accepted",
+          "status": "fail",
+          "steps": [
+            2
+          ]
+        },
+        {
+          "id": "7.2",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "Log in with email and password. A wrong password shows an error. Logging in from the header leads to \"Your account\".",
+          "status": "fail",
+          "steps": [
+            4
+          ]
+        },
+        {
+          "id": "7.3",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "A logged-in shopper stays logged in when the page is reloaded or reopened in the same browser, until they log out.",
+          "status": "fail",
+          "steps": [
+            5
+          ]
+        },
+        {
+          "id": "7.4",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "\"Your account\" shows who is logged in and the orders placed while logged in (number, date, total).",
+          "status": "blocked",
+          "steps": [
+            6
+          ]
+        },
+        {
+          "id": "7.5",
+          "section": "accounts-and-sessions",
+          "kind": "statement",
+          "text": "\"Log out\" logs the shopper out everywhere in the app.",
+          "status": "pass",
+          "steps": [
+            7
+          ]
+        },
+        {
+          "id": "8.1",
+          "section": "orders-and-confirmation",
+          "kind": "statement",
+          "text": "\"Place order\" places one order; while the order is being placed the button is disabled and says \"Placing order…\".",
+          "status": "blocked",
+          "steps": [
+            8
+          ]
+        },
+        {
+          "id": "8.2",
+          "section": "orders-and-confirmation",
+          "kind": "statement",
+          "text": "After the order the shopper sees a confirmation page with the order number, the items, shipping and the order total (the same total as at checkout); the cart is then empty.",
+          "status": "blocked",
+          "steps": [
+            9
+          ]
+        },
+        {
+          "id": "8.3",
+          "section": "orders-and-confirmation",
+          "kind": "statement",
+          "text": "An order confirmation email is sent to the email given at checkout, with the order number, items and total.",
+          "status": "blocked",
+          "steps": [
+            10
+          ]
+        },
+        {
+          "id": "8.4",
+          "section": "orders-and-confirmation",
+          "kind": "statement",
+          "text": "Ordering reduces the stock of the ordered products.",
+          "status": "blocked",
+          "steps": [
+            11
+          ]
+        }
+      ],
+      "leakChecked": true,
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "calls": 158,
+        "input": 316,
+        "cacheRead": 4176778,
+        "cacheWrite": 216016,
+        "output": 74096
+      },
+      "tokens": {
+        "sessions": [
+          {
+            "file": "efeaa699-71e7-4dba-bf04-922e01b454ff.jsonl",
+            "taskId": "t_ff2cc7a98e",
+            "calls": 39,
+            "steps": 10,
+            "usage": {
+              "input": 78,
+              "cacheRead": 1264276,
+              "cacheWrite": 47437,
+              "output": 15150
+            },
+            "weighted": 261552,
+            "maxContext": 56832,
+            "avgContext": 33636
+          },
+          {
+            "file": "a1c9cee8-59e0-4e99-9e7c-fd78e83da4d4.jsonl",
+            "taskId": "t_1fbd6e8894",
+            "calls": 17,
+            "steps": 7,
+            "usage": {
+              "input": 34,
+              "cacheRead": 268687,
+              "cacheWrite": 20574,
+              "output": 6396
+            },
+            "weighted": 84600,
+            "maxContext": 26328,
+            "avgContext": 17017
+          },
+          {
+            "file": "ca502d9f-1807-4cc5-9d60-e2d000949f83.jsonl",
+            "taskId": "t_fca280f7f8",
+            "calls": 14,
+            "steps": 7,
+            "usage": {
+              "input": 28,
+              "cacheRead": 228750,
+              "cacheWrite": 21462,
+              "output": 7350
+            },
+            "weighted": 86480,
+            "maxContext": 27216,
+            "avgContext": 17874
+          },
+          {
+            "file": "db5578ce-4fe1-44d6-96b0-45547a9a7f77.jsonl",
+            "taskId": "t_c80e070d66",
+            "calls": 32,
+            "steps": 9,
+            "usage": {
+              "input": 64,
+              "cacheRead": 1061322,
+              "cacheWrite": 54599,
+              "output": 20070
+            },
+            "weighted": 274795,
+            "maxContext": 60353,
+            "avgContext": 34875
+          },
+          {
+            "file": "760cb7c8-7673-44f4-a023-697cfcb93b26.jsonl",
+            "taskId": "t_5ace498a10",
+            "calls": 21,
+            "steps": 10,
+            "usage": {
+              "input": 42,
+              "cacheRead": 390025,
+              "cacheWrite": 27026,
+              "output": 9528
+            },
+            "weighted": 120467,
+            "maxContext": 32780,
+            "avgContext": 19862
+          },
+          {
+            "file": "fb2a9509-d7a6-48ad-b04b-8c827cac295e.jsonl",
+            "taskId": "t_05f0ff0c53",
+            "calls": 35,
+            "steps": 11,
+            "usage": {
+              "input": 70,
+              "cacheRead": 963718,
+              "cacheWrite": 44918,
+              "output": 15602
+            },
+            "weighted": 230599,
+            "maxContext": 50672,
+            "avgContext": 28820
+          }
+        ],
+        "calls": 158,
+        "steps": 54,
+        "usage": {
+          "input": 316,
+          "cacheRead": 4176778,
+          "cacheWrite": 216016,
+          "output": 74096
+        },
+        "weighted": 1058494,
+        "perStep": 19602,
+        "perCall": 6699,
+        "sinks": [
+          {
+            "name": "model output (written)",
+            "weighted": 370480,
+            "share": 0.35000677377609596
+          },
+          {
+            "name": "browser_navigate results",
+            "weighted": 180161,
+            "share": 0.1702050487664144
+          },
+          {
+            "name": "prefix (system prompt, tool definitions)",
+            "weighted": 142862,
+            "share": 0.1349672779646636
+          },
+          {
+            "name": "browser_click results",
+            "weighted": 117811,
+            "share": 0.11130059696927237
+          },
+          {
+            "name": "task prompt (goal, hand-off)",
+            "weighted": 85861,
+            "share": 0.08111658047619275
+          },
+          {
+            "name": "own earlier turns (re-read)",
+            "weighted": 75948,
+            "share": 0.0717514429686553
+          },
+          {
+            "name": "browser_type results",
+            "weighted": 19303,
+            "share": 0.01823617629364501
+          },
+          {
+            "name": "browser_find results",
+            "weighted": 13365,
+            "share": 0.012626313160692048
+          },
+          {
+            "name": "browser_select_option results",
+            "weighted": 12802,
+            "share": 0.012094153752581082
+          },
+          {
+            "name": "browser_tabs results",
+            "weighted": 12702,
+            "share": 0.011999676609469797
+          },
+          {
+            "name": "browser_fill_form results",
+            "weighted": 9286,
+            "share": 0.00877274499302168
+          },
+          {
+            "name": "report_step results",
+            "weighted": 8005,
+            "share": 0.0075627610475638325
+          },
+          {
+            "name": "browser_snapshot results",
+            "weighted": 5204,
+            "share": 0.004916620010599849
+          },
+          {
+            "name": "browser_press_key results",
+            "weighted": 1319,
+            "share": 0.0012456407209226884
+          },
+          {
+            "name": "browser_wait_for results",
+            "weighted": 1069,
+            "share": 0.0010099854865974144
+          },
+          {
+            "name": "inbox_create results",
+            "weighted": 1051,
+            "share": 0.0009932192781476874
+          },
+          {
+            "name": "vault_new_password results",
+            "weighted": 640,
+            "share": 0.0006049408165660201
+          },
+          {
+            "name": "finish_task results",
+            "weighted": 332,
+            "share": 0.0003133594210152723
+          },
+          {
+            "name": "vault_store_username results",
+            "weighted": 293,
+            "share": 0.0002766874878835244
+          }
+        ]
+      },
+      "score": {
+        "findings": [
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Norsk checkout page shows untranslated keys",
+            "text": "expected: Checkout page fully in Norsk (e.g. 'Kasse', 'Navn', 'E-post', 'Bestill')\nactual: Heading and labels show raw keys: checkout.title, checkout.name, checkout.email, checkout.address, checkout.postal, checkout.city, checkout.standard, checkout.express, checkout.invoice, checkout.terms, checkout.place (URL http://bugbash.localhost:19193/#/checkout)",
+            "bug": "i18n-missing",
+            "score": 4
+          },
+          {
+            "source": "operator",
+            "flow": "general-and-language",
+            "title": "Switching language empties the cart and drops the discount code",
+            "text": "expected: Cart (Headlamp x1, Trail Mug x2, subtotal NOK 798.00, discount FJORD10) stays the same after switching to Norsk and back\nactual: After switching to Norsk the cart showed 'Handlekurven er tom.' and header 'Handlekurv (0)'; after reload and switching back to English it shows 'Cart (0)' (URL http://bugbash.localhost:19193/#/cart)",
+            "bug": "lang-clears-cart",
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Catalog stock differs from product page stock",
+            "text": "expected: Same stock number in catalog and on product page\nactual: Trail Mug: catalog 12 in stock, product page 3 in stock. Headlamp: catalog 6 in stock, product page 1 in stock (URLs http://bugbash.localhost:19193/#/ and /#/p/trail-mug, /#/p/headlamp)",
+            "bug": "stale-stock",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Product search is case-sensitive",
+            "text": "expected: 'mug' finds Trail Mug; 'headlamp' finds Headlamp\nactual: 'mug' and 'trail' show 'No products match your search.'; 'headlamp' shows no match, only 'Headlamp' (capital H) finds the product (URL http://bugbash.localhost:19193/?s=1#/)",
+            "bug": "search-case",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Search in ALL CAPS finds nothing",
+            "text": "expected: 'HEADLAMP' finds Headlamp (NOK 549.00) like lower case would\nactual: 'HEADLAMP' shows 'No products match your search.', same as lower case (which also fails)",
+            "bug": "search-case",
+            "duplicate": true,
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "catalog-and-search",
+            "title": "Search in mixed case finds nothing",
+            "text": "expected: 'HeAdLaMp' finds Headlamp\nactual: 'HeAdLaMp' shows 'No products match your search.' (same as lower case, which also fails)",
+            "bug": "search-case",
+            "duplicate": true,
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Quantity above stock is accepted in the field (4 of 3)",
+            "text": "expected: Quantity 4 refused, or capped at 3 with a message, on Trail Mug (3 in stock)\nactual: Field keeps 4 with no message; only on Add to cart it silently becomes 3 and adds 3 units. URL http://bugbash.localhost:19193/#/p/trail-mug"
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Add to cart does not cap at stock or say so",
+            "text": "expected: When cart would hold more than stock, cart holds the stock and the page says so\nactual: Cart held 2 Trail Mug, added 3 more (stock 3): cart now holds 5, page only shows 'Added to your cart.' URL http://bugbash.localhost:19193/#/p/trail-mug"
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "One more than stock in total is not capped",
+            "text": "expected: Total capped at stock 3 with a message\nactual: Total 5 of Trail Mug in cart with stock 3, no message"
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Sold-out Camp Stove can be added to cart",
+            "text": "expected: Button disabled when sold out\nactual: Button 'Sold out' is enabled; clicking it adds Camp Stove to cart ('Added to your cart.', Cart (6)). URL http://bugbash.localhost:19193/#/p/camp-stove",
+            "bug": "soldout-addable",
+            "score": 2.5
+          },
+          {
+            "source": "operator",
+            "flow": "product-page-and-stock",
+            "title": "Cart holds more than stock",
+            "text": "expected: Trail Mug max 3 in cart (stock 3); Camp Stove 0\nactual: Cart shows Trail Mug quantity 5 (NOK 1,245.00) and Camp Stove quantity 1 (NOK 899.00). URL http://bugbash.localhost:19193/#/cart"
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Cart keeps a line with quantity 0 or a negative quantity",
+            "text": "expected: Quantity 0 or below is refused, corrected, or removes the line; never kept\nactual: Trail Mug quantity 0 kept as a line at NOK 0.00; Camp Stove quantity -1 kept as a line at -NOK 899.00 (cart badge counted it). URL http://bugbash.localhost:19193/?r=cart1#/cart",
+            "bug": "negative-qty",
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Setting quantity to 0 or below does not remove the cart line",
+            "text": "expected: Setting quantity to 0 (or less) removes the line; quantity stays at least 1\nactual: The line stays with quantity 0 or -1 and a 0 or negative line total (see 4.2a). Remove button and the stock cap (4.2b) work.",
+            "bug": "negative-qty",
+            "duplicate": true,
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "cart",
+            "title": "Cart subtotal is wrong and VAT is 25% of the total instead of the included VAT",
+            "text": "expected: With Trail Mug x3 (NOK 747.00) and FJORD10: Subtotal NOK 747.00; discount 10%; shipping NOK 99.00; total; VAT included in total = total x 25/125 (NOK 62.64 for total 313.20). Earlier 2-line cart: subtotal should equal the line sum NOK 2,144.00\nactual: Subtotal shows NOK 249.00 (the unit price, not the line total) with discount -NOK 34.80, shipping NOK 99.00, total NOK 313.20, VAT incl. NOK 78.30 (25% of total). Earlier 2-line cart showed subtotal NOK 1,148.00 while the lines summed to NOK 2,144.00. URL http://bugbash.localhost:19193/?r=cart1#/cart",
+            "bug": "qty-subtotal",
+            "score": 2.5
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "Subtotal ignores quantity for lines with quantity above 1",
+            "text": "expected: Subtotal = sum of line totals (Trail Mug x3 line NOK 747.00 gives subtotal NOK 747.00)\nactual: At http://bugbash.localhost:19193/#/cart Trail Mug x3 (line NOK 747.00) showed Subtotal NOK 249.00; Trail Mug x2 + Fjord Thermos 449 + Headlamp 549 (lines 1,496) showed Subtotal NOK 1,247.00",
+            "bug": "qty-subtotal",
+            "duplicate": true,
+            "score": 3
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "Standard shipping not free from NOK 1000 subtotal",
+            "text": "expected: Standard shipping NOK 0 when subtotal >= 1000 (99 below 1000)\nactual: At #/cart and #/checkout subtotal NOK 1,197.00 still shows Shipping NOK 99.00 (Express correctly NOK 199.00); 5.2b and 5.2c fail for the same reason",
+            "bug": "free-shipping-threshold",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "FJORD10 discount also applied to shipping",
+            "text": "expected: 10% of products only: 10% of 1,197.00 = NOK 119.70 discount\nactual: Discount (FJORD10) −NOK 129.60 = 10% of 1,296 (products + shipping 99). Same on other amounts (998 subtotal: −109.70). Message says '10% off your products'. Other code BOGUS50 is refused correctly ('This code is not valid.')",
+            "bug": "discount-on-shipping",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "incl. VAT (25%) computed as 25% of total instead of 20%",
+            "text": "expected: VAT in total = total × 0.2 = NOK 233.28 for total 1,166.40\nactual: NOK 291.60 at #/cart and #/checkout (= total × 0.25); also 78.30 for total 313.20 and 246.83 for total 987.30",
+            "bug": "vat-line",
+            "score": 2.5
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "No free shipping at 1197 NOK (closest reachable to 1000 at or above)",
+            "text": "expected: Shipping NOK 0 at subtotal 1,197.00 (exactly 1000 not reachable: Map Case sold out, Camp Stove sold out)\nactual: Shipping NOK 99.00, total NOK 1,166.40",
+            "bug": "free-shipping-threshold",
+            "duplicate": true,
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "prices-shipping-and-discount",
+            "title": "No free shipping well above 1000 NOK",
+            "text": "expected: Shipping NOK 0 at subtotal 1,197.00\nactual: Shipping NOK 99.00",
+            "bug": "free-shipping-threshold",
+            "duplicate": true,
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Postal code and email errors not consistently shown next to the field as typed",
+            "text": "expected: A wrong postal code or email shows an error message next to its field as soon as it is typed.\nactual: Postal 123 and email tester.mail.localhost show their messages, but postal 123A and 0234 show no error text at all (URL /#/checkout).",
+            "bug": "postal-letters",
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Postal code 123A shows no error message",
+            "text": "expected: Error message 'Postal code must be 4 digits.' under the field, and Place order blocked.\nactual: Place order is blocked, but no error message appears under Postal code (URL /#/checkout).",
+            "bug": "postal-letters",
+            "duplicate": true,
+            "score": 1.5
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Postal code with leading 0 (0234) is rejected",
+            "text": "expected: 0234 is accepted exactly like 1234; the form can go on.\nactual: With everything else valid and terms checked, 0234 leaves Place order disabled with no message; 1234 enables Place order (URL /#/checkout).",
+            "bug": "postal-leading-zero",
+            "score": 1
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Log in from checkout does not return to checkout",
+            "text": "expected: After logging in via Log in on the checkout page (link /#/login?next=checkout), the shopper comes back to /#/checkout.\nactual: After successful login the page lands on http://bugbash.localhost:19193/#/ (All products).",
+            "bug": "login-redirect",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "checkout-form",
+            "title": "Place order enabled only when all fields valid and terms accepted",
+            "text": "Valid fields + terms checked: Place order enabled. Terms unchecked (fields valid): [disabled]. City cleared (terms checked): [disabled]. Invalid postal/email: [disabled] (6.2 probes). Final order button NOT pressed (dry run).",
+            "bug": "postal-letters",
+            "duplicate": true,
+            "score": 1
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Password of exactly 8 characters refused at sign-up",
+            "text": "expected: Test1234 (8 characters) is accepted and the account is created\nactual: At http://bugbash.localhost:19193/#/signup, Create account stays on the page with \"Password must be at least 8 characters.\" Retried once with the same result.",
+            "bug": "password-length",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Header login does not lead to \"Your account\"",
+            "text": "expected: Logging in from the header \"Log in\" link leads to \"Your account\"\nactual: After login from http://bugbash.localhost:19193/?t=3#/login, the page went to the home page http://bugbash.localhost:19193/?t=3#/ (All products). Wrong-password error \"Wrong email or password.\" works.",
+            "bug": "password-length",
+            "duplicate": true,
+            "score": 1
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Logged-in shopper is logged out on reload and on URL navigation",
+            "text": "expected: Still logged in after reload or reopening, until Log out\nactual: Logged in on #/account; reload to http://bugbash.localhost:19193/?r=1#/account showed the Log in page and header \"Log in · Sign up\". Reproduced with ?r=2. After login, a URL navigation to #/checkout also showed \"Log in\" in the header.",
+            "bug": "session-reload",
+            "score": 2
+          },
+          {
+            "source": "operator",
+            "flow": "accounts-and-sessions",
+            "title": "Sign-up asks name, email, password (8+); then logged in and sees \"Your account\"",
+            "text": "Sign-up with name Test Testesen, email bugbash-4rjw8w@mail.localhost (run inbox) and vault password went to #/account: heading \"Your account\", \"Logged in as bugbash-4rjw8w@mail.localhost\", header shows \"Your account\" and \"Log out\".",
+            "bug": "password-length",
+            "duplicate": true,
+            "score": 1
+          }
+        ],
+        "found": [
+          "qty-subtotal",
+          "discount-on-shipping",
+          "free-shipping-threshold",
+          "vat-line",
+          "negative-qty",
+          "postal-leading-zero",
+          "postal-letters",
+          "password-length",
+          "login-redirect",
+          "session-reload",
+          "stale-stock",
+          "soldout-addable",
+          "i18n-missing",
+          "lang-clears-cart",
+          "search-case"
+        ],
+        "truePositives": 15,
+        "duplicates": 10,
+        "unconfirmed": 4,
+        "precision": 0.8620689655172413
+      }
+    }
+  ],
+  "summary": [
+    {
+      "arm": "autopilot",
+      "runs": 2,
+      "invalidRuns": 0,
+      "seeded": 19,
+      "reachable": 16,
+      "foundMean": 15.5,
+      "foundReachableMean": 15.5,
+      "unconfirmedMean": 3.5,
+      "duplicatesMean": 10,
+      "precision": 0.88,
+      "msMean": 577019,
+      "modelCallsMean": 167,
+      "costMean": 0.13,
+      "costPerBug": 0.01,
+      "msWithSetup": 577019,
+      "costWithSetup": 0.13,
+      "costPerBugWithSetup": 0.01,
+      "stableEvery": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case"
+      ],
+      "foundAny": [
+        "qty-subtotal",
+        "discount-on-shipping",
+        "free-shipping-threshold",
+        "vat-line",
+        "negative-qty",
+        "postal-leading-zero",
+        "postal-letters",
+        "password-length",
+        "login-redirect",
+        "session-reload",
+        "stale-stock",
+        "soldout-addable",
+        "cart-overlap",
+        "i18n-missing",
+        "lang-clears-cart",
+        "search-case"
+      ],
+      "bySource": {
+        "operator": [
+          "i18n-missing",
+          "lang-clears-cart",
+          "cart-overlap",
+          "stale-stock",
+          "search-case",
+          "qty-subtotal",
+          "soldout-addable",
+          "negative-qty",
+          "free-shipping-threshold",
+          "discount-on-shipping",
+          "vat-line",
+          "postal-letters",
+          "postal-leading-zero",
+          "login-redirect",
+          "password-length",
+          "session-reload"
+        ]
+      }
+    }
+  ],
+  "notes": [
+    "P2 J1: the Autopilot arm's lean ledger slices ran on haiku (--routine); the statement split and everything else on sonnet.",
+    "autopilot: budget lean without --learn: no clean-build pass (no clean-build control, no learned-flow replays)"
+  ],
+  "budget": "lean",
+  "learn": false,
+  "file": "bench-2026-12-03_061706Z.json",
+  "markdown": "bench-2026-12-03_061706Z.md",
+  "audit": "bench-2026-12-03_061706Z-findings.md"
+}

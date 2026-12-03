@@ -1,0 +1,4 @@
+#!/bin/sh
+# P2 (B1): `autopilot` on the Bash tool's PATH while the Claude Code plugin is enabled (plugin bin/ directory).
+# Installs the runtime on first use (plugin/bin/autopilot-mcp.mjs), then runs the CLI.
+exec node "$(dirname "$0")/../plugin/bin/autopilot-mcp.mjs" cli "$@"

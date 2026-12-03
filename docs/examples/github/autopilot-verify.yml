@@ -1,0 +1,96 @@
+# Autopilot verify on every pull request: test what the PR changed against the app running on YOUR machine, and post
+# one comment with pass / fail / cannot-tell per flow. Copy to .github/workflows/autopilot-verify.yml.
+#
+# Runs on a self-hosted runner labelled `autopilot`: the browser, Autopilot's home (learned flows, suites, vault with
+# TEST logins only) and the operator's Claude sign-in live there. Read docs/verify.md ("CI on a self-hosted runner")
+# before you enable this: a self-hosted runner executes the pull request's code on that machine.
+name: autopilot verify
+on:
+  pull_request:            # never pull_request_target: that would run fork code with this repo's secrets
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: write     # to post the comment
+concurrency:
+  group: autopilot-verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    # Only PRs from branches of this repository, by people with write access. Never forks, never bots.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) &&
+      github.event.pull_request.user.type != 'Bot'
+    runs-on: [self-hosted, autopilot]
+    timeout-minutes: 30
+    env:
+      APP_URL: http://myapp.localhost:3000     # your dev server (a *.localhost host keeps this app's flows apart)
+      AUTOPILOT_NO_OPEN: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }               # verify diffs against the merge base with the PR's base branch
+
+      - name: Install and start the app
+        shell: bash
+        run: |
+          npm ci
+          (npm run dev -- --port 3000 > "$RUNNER_TEMP/dev.log" 2>&1 &)
+          for i in $(seq 1 60); do curl -fsS -o /dev/null "$APP_URL" && exit 0; sleep 2; done
+          echo "dev server did not start"; tail -50 "$RUNNER_TEMP/dev.log"; exit 1
+
+      - name: autopilot verify
+        id: verify
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}       # via env, never interpolated into the script
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set +e
+          md="$RUNNER_TEMP/autopilot-verify.md"
+          autopilot verify --base "origin/$BASE_REF" --url "$APP_URL" --timeout 20 --report md --out "$md" \
+            --evidence-note "Evidence (screens, evidence.jsonl, run files): the autopilot-verify artifact of run $RUN_ID." \
+            > "$RUNNER_TEMP/verify.json"
+          code=$?
+          if [ ! -s "$md" ]; then   # could not start (exit 2): still replace an older result on the PR
+            printf '<!-- autopilot-verify -->\n### ⚠️ Autopilot verify could not start (exit %s)\n\nSee the job log of run %s.\n' "$code" "$RUN_ID" > "$md"
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "md=$md" >> "$GITHUB_OUTPUT"
+          echo "dir=$(node -e "try{process.stdout.write(require(process.argv[1]).dir||'')}catch{}" "$RUNNER_TEMP/verify.json")" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Upload evidence
+        if: always() && steps.verify.outputs.dir != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: autopilot-verify
+          path: ${{ steps.verify.outputs.dir }}
+          retention-days: 7
+
+      - name: Comment on the pull request (one comment, found by its marker and updated on every push)
+        if: always() && steps.verify.outputs.md != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          MD: ${{ steps.verify.outputs.md }}
+        run: |
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- autopilot-verify -->"))) | .id' | tail -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$MD" > /dev/null
+          else
+            gh pr comment "$PR" --body-file "$MD"
+          fi
+      - name: Stop the dev server
+        if: always()
+        shell: bash
+        run: pkill -f "port 3000" || true
+
+      - name: Fail the check on fail / could not start / timeout / cannot tell
+        if: steps.verify.outputs.code != '0'
+        shell: bash
+        run: |
+          echo "autopilot verify exit ${{ steps.verify.outputs.code }} (1 fail, 2 could not start, 3 timeout, 4 cannot tell)"
+          exit 1

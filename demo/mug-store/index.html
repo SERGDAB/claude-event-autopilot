@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mug Store</title>
+<style>
+  body { font: 18px system-ui, sans-serif; margin: 0; background: #faf7f2; color: #222; }
+  header { padding: 24px 16px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; max-width: 900px; margin: 0 auto; padding: 16px; }
+  .mug { background: #fff; border-radius: 10px; padding: 20px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .emoji { font-size: 64px; }
+  .price { font-weight: 700; margin: 8px 0 12px; }
+  button { padding: 8px 16px; font-size: 16px; }
+</style>
+</head>
+<body>
+<header><h1>Mug Store</h1><p>Three mugs. Checkout coming soon.</p></header>
+<main class="grid">
+  <div class="mug" data-sku="classic"><div class="emoji">&#9749;</div><h2>Classic Mug</h2><div class="price">$15.00</div><button disabled>Buy</button></div>
+  <div class="mug" data-sku="tall"><div class="emoji">&#129371;</div><h2>Tall Latte Mug</h2><div class="price">$18.00</div><button disabled>Buy</button></div>
+  <div class="mug" data-sku="enamel"><div class="emoji">&#127957;</div><h2>Camp Enamel Mug</h2><div class="price">$22.00</div><button disabled>Buy</button></div>
+</main>
+<!-- TODO (Claude Code): add Stripe Checkout. Buy buttons should call POST /api/checkout with the sku. -->
+</body>
+</html>

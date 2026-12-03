@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- P2 B3: a FAKE bot-check page for testing Autopilot's hand-off (no real vendor code, nothing is verified).
+     It carries the markers Autopilot's detector looks for on a Cloudflare-style interstitial. A person clicks the
+     button (or a test calls /__solve on this server); the page then reloads into the normal product page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Just a moment...</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; background: #f4f4f5; color: #18181b; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  .box { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 32px 40px; max-width: 420px; text-align: center; }
+  button { font: inherit; padding: 10px 18px; border-radius: 8px; border: 1px solid #d4d4d8; background: #fafafa; cursor: pointer; }
+  small { color: #71717a; display: block; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="box" id="challenge-running">
+  <h1>Verify you are human</h1>
+  <p>walls.localhost needs to check your connection before you continue. (Demo page: cloudflare-style test fixture.)</p>
+  <form id="challenge-form" onsubmit="return false"><button id="human" type="button">I am human</button></form>
+  <small>Autopilot test fixture. Nothing is sent anywhere except this local demo server.</small>
+</div>
+<script>
+  window._cf_chl_opt = { demo: true }; // the marker Autopilot's detector reads; this page is a local fake
+  const solve = () => fetch('/__solve', { method: 'POST' }).then(() => location.reload());
+  document.getElementById('human').addEventListener('click', solve);
+  setInterval(() => fetch('/__state').then((r) => r.json()).then((s) => { if (s.solved) location.reload(); }).catch(() => {}), 1000);
+</script>
+</body>
+</html>

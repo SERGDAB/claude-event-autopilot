@@ -1,0 +1,88 @@
+{
+  "what": "autopilot clip --story checkout",
+  "driver": "scripted MCP client making the tool calls of the autopilot skill (no model in the loop); real daemon, real browser, local demo app; throwaway home with a test PIN and test card",
+  "date": "2026-12-03",
+  "os": "Windows_NT",
+  "node": "v20.18.1",
+  "autopilot": "0.1.0",
+  "seconds": 48.3,
+  "frames": 14,
+  "files": [
+    {
+      "file": "autopilot-checkout.gif",
+      "bytes": 698966
+    },
+    {
+      "file": "autopilot-checkout.mp4",
+      "bytes": 3732402
+    }
+  ],
+  "captions": [
+    {
+      "caption": "You ask in Claude Code. Autopilot opens the shop",
+      "sub": "A local demo shop: fake products, test card, nothing real is bought.",
+      "hidden": false
+    },
+    {
+      "caption": "Puts the mug in the cart",
+      "sub": "",
+      "hidden": false
+    },
+    {
+      "caption": "Goes to checkout",
+      "sub": "",
+      "hidden": false
+    },
+    {
+      "caption": "Makes its own email inbox and a new password, kept in the vault",
+      "sub": "Claude gets names of secrets, never the values.",
+      "hidden": true
+    },
+    {
+      "caption": "Claude types {{profile.name}}. Autopilot fills in the real name",
+      "sub": "Address and email the same way, from your profile and vault.",
+      "hidden": true
+    },
+    {
+      "caption": "Types the new password from the vault",
+      "sub": "Claude never sees the password.",
+      "hidden": true
+    },
+    {
+      "caption": "Money needs you: Autopilot stops and asks",
+      "sub": "The prompt appears in your Claude Code terminal, with the order and the total.",
+      "hidden": true
+    },
+    {
+      "caption": "You check the order on the Autopilot page",
+      "sub": "",
+      "hidden": false
+    },
+    {
+      "caption": "and type your PIN. Only you know it",
+      "sub": "The PIN goes to Autopilot on your computer, never to Claude.",
+      "hidden": false
+    },
+    {
+      "caption": "Approved. The card is typed from the encrypted wallet",
+      "sub": "Claude types {{card:default/number}}; neither Claude nor this recording sees the number.",
+      "hidden": true
+    },
+    {
+      "caption": "Order placed on the demo shop: #NM-28512",
+      "sub": "238 kr: 189 kr mug + 49 kr shipping.",
+      "hidden": false
+    },
+    {
+      "caption": "Receipt in its own inbox, and a log of every step",
+      "sub": "\"Order confirmation #NM-28512\" · 23 browser actions logged as evidence (no typed values in it).",
+      "hidden": false
+    }
+  ],
+  "result": {
+    "order": "NM-28512",
+    "subject": "Order confirmation #NM-28512",
+    "thisRun": "This run: 27 s, 28 Autopilot calls",
+    "evidence": 23
+  }
+}

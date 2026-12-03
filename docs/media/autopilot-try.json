@@ -1,0 +1,35 @@
+{
+  "what": "autopilot clip: /autopilot:try story (run 1 learns, run 2 replays) on the bundled demo shop",
+  "driver": "scripted MCP client making the tool calls of plugin/skills/try (no model in the loop)",
+  "date": "2026-12-02",
+  "os": "Windows_NT 10.0.26300",
+  "node": "v20.18.1",
+  "autopilot": "0.1.0",
+  "clip": "autopilot-try.webp",
+  "bytes": 154266,
+  "frames": 14,
+  "size": "800x564",
+  "runs": {
+    "run1": {
+      "sec": 2,
+      "ms": 1643,
+      "calls": 5
+    },
+    "run2": {
+      "sec": 1,
+      "ms": 551,
+      "calls": 2,
+      "replayed": "Replayed 2/2 steps"
+    }
+  },
+  "savedByReplay": "saved by replay: 1 s, 3 calls (first run 1 s, 5 calls; this run 1 s, 2 calls; flow nordic-mugs.localhost/buy-mug v1)",
+  "snapshot": {
+    "pages": [
+      "kortkongen.localhost",
+      "samlerhjornet.localhost"
+    ],
+    "interactiveChars": 2475,
+    "fullChars": 4052,
+    "reductionPct": 39
+  }
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fjordline Outdoor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding-bottom: 130px; color: #1d2a33; background: #f6f8f9; }
+  header { display: flex; gap: 16px; align-items: center; padding: 12px 24px; background: #12455c; color: #fff; flex-wrap: wrap; }
+  header a { color: #fff; text-decoration: none; }
+  header .logo { font-weight: 700; font-size: 20px; margin-right: auto; }
+  header select { padding: 4px; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .card { background: #fff; border: 1px solid #d5dde2; border-radius: 6px; padding: 12px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .muted { color: #5b6b75; font-size: 14px; }
+  .soldout { color: #a3261d; font-weight: 600; }
+  button, .button { background: #12455c; color: #fff; border: 0; border-radius: 4px; padding: 9px 14px; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:disabled { background: #9aa9b1; cursor: not-allowed; }
+  button.link { background: none; color: #12455c; padding: 0 4px; text-decoration: underline; }
+  input, select { font-size: 15px; padding: 7px; border: 1px solid #b9c5cc; border-radius: 4px; }
+  label { display: block; margin: 10px 0 3px; font-weight: 600; font-size: 14px; }
+  .error { color: #a3261d; font-size: 13px; min-height: 16px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  td, th { padding: 8px; border-bottom: 1px solid #e1e7ea; text-align: left; }
+  td.num, th.num { text-align: right; }
+  .sum { margin-top: 12px; background: #fff; border: 1px solid #d5dde2; padding: 12px; border-radius: 6px; max-width: 380px; margin-left: auto; }
+  .sum div { display: flex; justify-content: space-between; padding: 3px 0; }
+  .sum .total { font-weight: 700; font-size: 18px; border-top: 1px solid #ccd; margin-top: 4px; padding-top: 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  .promo { position: fixed; left: 0; right: 0; bottom: 0; height: 96px; z-index: 10; background: #f2c14e; color: #3b2a00; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 0 48px; }
+  .promo .close { position: absolute; right: 16px; top: 12px; background: none; color: #3b2a00; font-size: 22px; padding: 0 6px; }
+  /*@bug:cart-overlap*/.cart-actions { position: fixed; left: 0; right: 0; bottom: 24px; z-index: 1; text-align: center; }/*@else*/.cart-actions { margin: 16px 0; text-align: right; }/*@end*/
+  .notice { background: #e4f1e7; border: 1px solid #9cc7a6; padding: 10px; border-radius: 4px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#/">Fjordline Outdoor</a>
+  <a href="#/" data-t="nav.catalog">Catalog</a>
+  <a href="#/cart" id="cartLink">Cart</a>
+  <span id="authLinks"></span>
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="no">Norsk</option></select>
+</header>
+<main id="app"></main>
+<div class="promo" id="promo" role="region" aria-label="Newsletter">
+  <span id="promoText">Join our newsletter and get trail tips every month.</span>
+  <button class="close" id="promoClose" aria-label="Close newsletter bar">×</button>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

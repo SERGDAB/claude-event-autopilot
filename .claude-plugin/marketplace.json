@@ -1,0 +1,15 @@
+{
+  "name": "autopilot",
+  "description": "Autopilot: Claude Code does web tasks that have no API or MCP server in your own signed-in browser.",
+  "owner": {
+    "name": "SERGDAB",
+    "url": "https://github.com/SERGDAB/claude-event-autopilot"
+  },
+  "plugins": [
+    {
+      "name": "autopilot",
+      "source": "./",
+      "description": "Gives Claude hands on the web: an MCP server that drives your own signed-in browser behind Autopilot's safety gate (vault, wallet, purchase PIN, approvals as terminal prompts), plus the skill. The whole repo is the plugin; its runtime installs itself on first use."
+    }
+  ]
+}
