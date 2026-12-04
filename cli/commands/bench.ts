@@ -1,4 +1,4 @@
-// P2 F3: `autopilot bench bugbash` — Autopilot vs plain Claude Code + Playwright MCP on the bug-bash demo app
+// P2 F3: `autopilot bench bugbash` — Claude Code + Autopilot vs Claude Code + plain Playwright MCP on the bug-bash demo app
 // (docs/BENCHMARK.md). stdout: one JSON object (the CLI contract); progress and the table on stderr.
 import { Command, CommanderError } from 'commander';
 
@@ -11,7 +11,7 @@ const print = (o: unknown) => process.stdout.write(JSON.stringify(o) + '\n');
 
 export function registerBench(program: Command) {
   program.command('bench')
-    .description('benchmark "find the bugs in my web app": Autopilot (learned flows + verify + site suite) vs plain Claude Code with Playwright MCP, on the local bug-bash demo app with seeded bugs')
+    .description('benchmark "find the bugs in my web app": Claude Code + Autopilot (learned flows + verify + site suite) vs Claude Code + plain Playwright MCP, on the local bug-bash demo app with seeded bugs')
     .argument('<name>', 'bugbash')
     .option('--arms <list>', 'autopilot,baseline', 'autopilot,baseline')
     .option('--runs <n>', 'test runs per arm (bugs on)', num, 1)

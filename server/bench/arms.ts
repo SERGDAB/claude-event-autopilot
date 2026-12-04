@@ -1,5 +1,5 @@
 // P2 F3: the two arms of `autopilot bench bugbash` (docs/BENCHMARK.md).
-//   baseline:  plain Claude Code (`claude -p`, the Agent SDK's bundled binary) with Playwright MCP only. No user settings,
+//   baseline:  Claude Code (`claude -p`, the Agent SDK bundled binary) with plain Playwright MCP only. No user settings,
 //              no plugins, no other MCP servers, no built-in tools; the user's normal Claude login (read only).
 //   autopilot: a throwaway AUTOPILOT_HOME with its own daemon. Learn once on the clean build (site suite generated from
 //              SPEC.md), then per run: `autopilot verify --flow <learned>` (replays, no model) + `autopilot suite run`.

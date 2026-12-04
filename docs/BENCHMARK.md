@@ -1,4 +1,7 @@
-# Bug-bash benchmark: Autopilot vs plain Claude Code + Playwright MCP
+# Bug-bash benchmark: Claude Code + Autopilot vs Claude Code + plain Playwright MCP
+
+Both arms are Claude Code. The only difference is the browser plugin: Autopilot, or the standard Playwright MCP
+server on its own (which Autopilot itself builds on).
 
 **What this is:** a self-run benchmark on our own demo app with bugs we seeded ourselves. It is reproducible on your
 machine with one command, and every finding of every run is published with how it was scored. It is **not** a public
@@ -9,7 +12,7 @@ yardstick and it is **not** comparable with Momentic's numbers (different apps, 
 `autopilot bench bugbash --arms autopilot --runs 2 --minutes 40 --routine haiku` (budget lean, ledger). Reports:
 `docs/bench/2026-12-03-j1-slices/final/`.
 
-| | Autopilot J1 (mean of 2) | Autopilot I1 (mean of 2) | Baseline (2026-12-02, 1 run) |
+| | Claude Code + Autopilot J1 (mean of 2) | Claude Code + Autopilot I1 (mean of 2) | Claude Code + plain Playwright MCP (2026-12-02, 1 run) |
 |---|---|---|---|
 | Bugs found, of 19 | 15.5 (16 and 15) | 16 | 13 |
 | Of the 16 dry-run reachable | 15.5 | 16 | 10 |
@@ -58,7 +61,7 @@ like such steps).
 Model `sonnet` for both arms (resolved: `claude-sonnet-5-5` in every run), 40-minute cap per run, 19 seeded bugs
 on at once, 16 of them reachable in a dry run. Raw reports and every finding: `docs/bench/2026-12-02/`.
 
-| | Autopilot | Plain Claude Code + Playwright MCP |
+| | Claude Code + Autopilot | Claude Code + plain Playwright MCP |
 |---|---|---|
 | Bugs found, of 19 (matcher at run time) | 12 | 13 |
 | ... matcher v2 (fixed after seeing these outputs, see below) | 12 | 13 |
@@ -73,7 +76,7 @@ on at once, 16 of them reachable in a dry run. Raw reports and every finding: `d
 | Cost per bug found | $0.18 ($0.36 with setup) | $0.02 |
 | Learned-flow replays (no model) | 1 flow learned; "cannot tell" on both builds; 0 bugs | n/a |
 
-**What this says, plainly:** on this app, at n = 1, plain Claude Code with Playwright MCP found as many seeded bugs
+**What this says, plainly:** on this app, at n = 1, Claude Code with plain Playwright MCP found as many seeded bugs
 as Autopilot (13-14 vs 12 of 19), in less than half the time, at about a seventh of the cost per run and with no
 setup. Autopilot found more of the bugs a dry run can reach (12 vs 10-11 of 16) and reported nothing on the clean
 build, but it cannot see anything after the order button, and the part that is supposed to make repeat runs free
@@ -115,7 +118,7 @@ is far cheaper than eight operator sessions.
 
 ## The question
 
-"Find the bugs in my web app at `<url>`": what does a developer get from Autopilot compared with a plain Claude Code
+"Find the bugs in my web app at `<url>`": what does a Claude Code user get from adding Autopilot, compared with a Claude Code
 session that has a browser (Playwright MCP) and nothing else, given the same model, the same spec and the same
 time cap?
 
@@ -163,7 +166,7 @@ Same model alias for both (`--model`, default `sonnet`; the resolved model id of
 same app build, same wall-clock cap per run (`--minutes`), same test address (the eval profile's), and each run's
 budget is an equal share of `--max-cost`.
 
-**baseline — plain Claude Code + Playwright MCP.** `claude -p` with the Agent SDK's bundled Claude Code binary,
+**baseline — Claude Code + plain Playwright MCP.** `claude -p` with the Agent SDK's bundled Claude Code binary,
 `--mcp-config` with only Playwright MCP (`@playwright/mcp` from node_modules: headed by default like Autopilot's
 browser, `--isolated`, `--allowed-origins` = the app), `--strict-mcp-config`, `--setting-sources project` in an empty
 temp folder (no user settings, so no installed plugins and no Autopilot), `--tools ""` (no built-in tools),

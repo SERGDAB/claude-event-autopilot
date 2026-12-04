@@ -378,8 +378,8 @@ function cards(story: Story, result: Record<string, any>, date: string): { title
     end: { card: 'end', ms: 7500, head: 'Self-run benchmark: our own test app, 19 planted bugs',
       table: [
         ['', 'bugs found', 'cost per run'],
-        ['Autopilot (2 runs: 16 and 15)', '15.5 of 19', '$0.13'],
-        ['Plain Claude Code + Playwright MCP (1 run)', '13 of 19', '$0.31'],
+        ['Claude Code + Autopilot (2 runs: 16 and 15)', '15.5 of 19', '$0.13'],
+        ['Claude Code + plain Playwright MCP (1 run)', '13 of 19', '$0.31'],
       ],
       note: 'Same spec. Baseline: sonnet throughout. Autopilot: a cheap model (haiku) clicks, a strong one (sonnet) judges; it takes longer (9.6 vs 3.8 min per run), also reported 3-4 findings per run we could not confirm, and our probe rules were written knowing these bugs.', // P2 K2 (WAVE-IJL S7)
       // P2 L3: the learned-flow replay number (the M3 notes "Proof results": 7 of 8 in proof 2, 6 in proof 1; bug-free build)

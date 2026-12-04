@@ -67,8 +67,8 @@ outside baseline yet. Regenerate: `node scripts/readme-numbers.mjs`.
    log in, and tell me what broke."* Autopilot uses its own inbox and a vault password, reads the emailed code, and
    returns an evidence report. Keep it: `autopilot flow export --spec <flow id> --out tests/` writes a Playwright spec
    for your CI, and `autopilot suite init <your site>` + `autopilot suite run` test all your site's flows nightly.
-   Self-run benchmark on our own test app with 19 planted bugs: 15.5 found on average (16 and 15 over 2 runs) for
-   $0.13 per run, against 13 for $0.31 for plain Claude Code + Playwright MCP (1 run); Autopilot takes longer (9.6 vs
+   Self-run benchmark on our own test app with 19 planted bugs: Claude Code + Autopilot found 15.5 on average (16 and 15 over 2 runs) for
+   $0.13 per run, against 13 for $0.31 for Claude Code with plain Playwright MCP (1 run). Both are Claude Code; the difference is the browser plugin. With Autopilot it takes longer (9.6 vs
    3.8 min). Read the counts with two caveats: Autopilot also reported about 3.5 findings per run that match no planted
    bug (we could not confirm them; the baseline had 1), and our probe rules were written by someone who knew this app's
    planted bugs. Method and every finding in [docs/BENCHMARK.md](docs/BENCHMARK.md) ("J1 update"). Clip (32 s): [GIF](docs/launch/autopilot-bugbash.gif) ·
