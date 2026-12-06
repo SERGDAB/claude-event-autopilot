@@ -1,0 +1,40 @@
+{
+  "note": "P2 N1: written by scripts/build-bundles.mjs. The SHA-256 of each release archive: the launcher and the boot file refuse an archive that does not match.",
+  "version": "0.2.0",
+  "tag": "v0.2.0",
+  "appId": "0.2.0-1fdb1571b1",
+  "lockSha": "1ea60db2e79d0d35bbe1697e986d746214e222b3dd81d5ab0e4ee5fb65e30883",
+  "from": "HEAD",
+  "base": "https://github.com/SERGDAB/claude-event-autopilot/releases/download/v0.2.0/",
+  "npxSpec": "github:SERGDAB/claude-event-autopilot#v0.2.0",
+  "assets": {
+    "win32-x64": {
+      "file": "autopilot-v0.2.0-win32-x64.apb",
+      "sha256": "134110c8e07e7b5fcb5a47b22d583ec43917aed4770873f3b5b51cd06e786926",
+      "size": 10833162,
+      "rawSize": 51942628
+    },
+    "darwin-arm64": {
+      "file": "autopilot-v0.2.0-darwin-arm64.apb",
+      "sha256": "87a95eb78b2b3b939e70df1bc22820cdace173adc87bc876d262433ad13b9364",
+      "size": 10429783,
+      "rawSize": 51008201
+    },
+    "darwin-x64": {
+      "file": "autopilot-v0.2.0-darwin-x64.apb",
+      "sha256": "9a6b8d875526ee73816676776f257c9728ba263e4a92a6c47a08f617490fba85",
+      "size": 10829539,
+      "rawSize": 52073331
+    },
+    "linux-x64": {
+      "file": "autopilot-v0.2.0-linux-x64.apb",
+      "sha256": "cc58fcdea1ef8555a4d79a2392d263bb99dc4c391b91fa32ffb2e1dc2dda0f71",
+      "size": 10760277,
+      "rawSize": 51675992
+    }
+  },
+  "boot": {
+    "file": "autopilot-v0.2.0-boot.mjs",
+    "sha256": "3c226f40ad976d3ce28c7683f0cf2aa8f59d117c5949e5b84c09a1f25bfc6a04"
+  }
+}
