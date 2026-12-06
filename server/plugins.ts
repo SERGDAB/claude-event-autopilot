@@ -17,3 +17,4 @@ import './test-orders-hooks.js'; // P2 H1: test orders on the developer's own gr
 
 export {};
 import './oracles.js'; // P2 I2: passive oracles + spec checks on every browser action (runs/<task>/oracles.jsonl)
+import './learn/request-tier.js'; // P2 S2: request-tier reads (autopilot read, /api/read, the read-ui runner)

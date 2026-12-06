@@ -24,7 +24,8 @@ import type { CanUseTool, HookCallbackMatcher, PermissionResult } from '@anthrop
 import type { Redactor, TaskControl } from './types.js';
 import { paths, BROWSER } from './config.js';
 import { scrubPans } from './pan.js';
-import { approvedPurchase, approvedPurchases, pageDomain, pageUrl as pageUrlOf, observePageUrl, siteMatches } from './purchase.js';
+import { approvedPurchases, pageDomain, pageUrl as pageUrlOf, observePageUrl, siteMatches, purchaseOnPage, autoApprovedOnProcessor, AUTO_ON_PROCESSOR, noteModelNavigation, forgetModelNavigation, noteActedOnPage, resultHow, type NavHow } from './purchase.js'; // P2 T2: purchaseOnPage, model navigations, actions on the page; P2 T2 (review): autoApprovedOnProcessor
+import { isProcessorHostName, isProcessorCardFrameUrl, processorFrameRefusal, processorHostOf, processorName } from './card-frames.js'; // P2 T2
 import { profileNeeds, readProfile } from './setup.js'; // [checkout] one-time setup
 import { realChromeConsented } from './real-chrome.js'; // P2 C4
 
@@ -647,7 +648,7 @@ export function normalizeSite(s: string): string {
 // model forgot `ordered`). finish_task settles it; only the user voids it (`autopilot pay clear`). Rows with the same id
 // collapse (the last one wins); rows without a status are settled purchases (older ledgers).
 export type SpendStatus = 'pending' | 'settled' | 'void';
-export interface SpendEntry { merchant: string; total: number; currency: string; taskId: string; time: string; items?: { name: string; qty: number; price: number }[]; id?: string; status?: SpendStatus }
+export interface SpendEntry { merchant: string; total: number; currency: string; taskId: string; time: string; items?: { name: string; qty: number; price: number }[]; id?: string; status?: SpendStatus; /** P2 T2: paid on this processor checkout host (merchant stays the shop) */ via?: string }
 
 /** The raw ledger lines, in order. */
 export function readLedgerRows(): SpendEntry[] {
@@ -1021,10 +1022,12 @@ export function createWalletGuard(deps: { redactor: Redactor; getCtl: () => Task
     return walk(v);
   }
 
-  function urlsIn(toolInput: unknown, resp: unknown): string[] {
-    const out: string[] = [];
+  /** P2 T2: each URL with how the browser got there: the navigate's own input is typed, the result's page by resultHow. */
+  function urlsIn(toolInput: unknown, resp: unknown, tool = ''): { url: string; how: NavHow }[] {
+    const out: { url: string; how: NavHow }[] = [];
     const i = (toolInput ?? {}) as Record<string, unknown>;
-    if (typeof i.url === 'string' && /^https?:\/\//i.test(i.url)) out.push(i.url);
+    if (typeof i.url === 'string' && /^https?:\/\//i.test(i.url)) out.push({ url: i.url, how: 'typed' });
+    const how = resultHow(tool, i);
     // Only the tool's own header counts (first "Page URL:" line of a text block, or a leading "Navigated to"), so page
     // text that prints "Page URL: https://merchant/..." further down cannot move the domain or end hidden mode.
     const texts: string[] = [];
@@ -1041,14 +1044,16 @@ export function createWalletGuard(deps: { redactor: Redactor; getCtl: () => Task
     for (const t of texts) {
       const nav = /^\s*Navigated to\s+(https?:\/\/[^\s"\\]+)/i.exec(t);
       const head = /(?:^|\n)[ \t]*-?[ \t]*Page URL:[ \t]*(https?:\/\/[^\s"\\]+)/i.exec(t);
-      if (nav) out.push(nav[1]); else if (head) out.push(head[1]);
+      if (nav) out.push({ url: nav[1], how }); else if (head) out.push({ url: head[1], how }); // P2 T2: + how
     }
     return out;
   }
 
   return {
     wrap(inner) {
-      return async (tool, input, opts) => {
+      // P2 T2: a navigation the model picks (typed URL, tab, back/forward, script) is noted before the call runs, for the
+      // processor chain rule (server/purchase.ts); a call that is refused never ran, so its note is dropped again
+      const decide: CanUseTool = async (tool, input, opts) => {
         if (!tool.startsWith('mcp__autopilot__') && touchesWalletFiles(tool, input ?? {}))
           return deny('The wallet, its key, the spend ledger and the payment settings (config.json) are off limits. Use {{card:<label>/<field>}} placeholders when typing; the user changes payment settings with `autopilot pay`.');
         if (!hasCardPlaceholder(input)) return inner(tool, input, opts);
@@ -1061,9 +1066,15 @@ export function createWalletGuard(deps: { redactor: Redactor; getCtl: () => Task
         if (!ctl) return deny('No task is running; card details cannot be typed.');
         const domain = domainNow();
         if (!domain) return deny('The current page is unknown. Take a snapshot or screenshot of the checkout first, then retry.');
-        const p = approvedPurchase(ctl.task.id, domain);
+        const on = purchaseOnPage(ctl.task, domain); // P2 T2: the shop's own page, or the processor page it sent the browser to
+        const p = on?.p;
+        const via = on?.via;
         if (!p) {
           const other = approvedPurchases(ctl.task.id).map((x) => x.merchant);
+          const autoP = autoApprovedOnProcessor(ctl.task, domain); // P2 T2 (review): autopay never covers a processor page
+          if (autoP) return deny(`Card details were not typed. ${AUTO_ON_PROCESSOR(autoP, domain.toLowerCase())}`);
+          if (other.length && isProcessorHostName(domain)) // P2 T2
+            return deny(`Card details were not typed: this payment page (${domain}) is not covered by the purchase approved for ${other.join(', ')}. It must be reached by clicking that shop's own pay / continue button on its page (within 15 minutes, no URL typed or tab switched on the way). Go back to the shop's checkout, or hand off with ask_user kind "payment".`);
           return deny(other.length
             ? `Card details can only be typed on ${other.join(', ')} (the approved purchase); this page is ${domain}.`
             : 'Card details need an approved purchase: call request_purchase first (with the order summary), then type the card.');
@@ -1099,7 +1110,14 @@ export function createWalletGuard(deps: { redactor: Redactor; getCtl: () => Task
           for (const fr of ft.fields.flatMap((f) => f.frames)) {
             let host = '';
             try { host = new URL(fr.frameUrl).hostname; } catch { /* not a URL */ }
-            if (fr.inTop ? !siteMatches(p.merchant, host) : !isCardFrameUrl(fr.frameUrl, p.merchant, extra)) // P2 M5: strict list
+            if (via) { // P2 T2: on the processor page: its own top-page fields, its own frames and (Stripe) js.stripe.com only
+              const ok = fr.inTop ? processorHostOf(fr.frameUrl, p.merchant) === via : isProcessorCardFrameUrl(fr.frameUrl, via, p.merchant);
+              if (!ok) return fr.inTop
+                ? `Card details can only be typed on this ${processorName(via)} page (${via}) for ${p.merchant} (the approved purchase); this field is on ${host || 'an unknown page'}.`
+                : processorFrameRefusal(fr.frameUrl, via);
+              continue;
+            }
+            if (fr.inTop ? (!siteMatches(p.merchant, host) || isProcessorHostName(host)) : !isCardFrameUrl(fr.frameUrl, p.merchant, extra)) // P2 M5: strict list; P2 T2: a processor page is never the shop's own
               return fr.inTop
                 ? `Card details can only be typed on ${p.merchant} (the approved purchase); this field is on ${host || 'an unknown page'}.`
                 : cardFrameRefusal(fr.frameUrl); // P2 M5
@@ -1124,6 +1142,13 @@ export function createWalletGuard(deps: { redactor: Redactor; getCtl: () => Task
         if (!sweepSince) sweepSince = Date.now();
         return { ...res, behavior: 'allow', updatedInput: filled };
       };
+      return async (tool, input, opts) => { // P2 T2
+        const tid0 = deps.getCtl()?.task.id;
+        const nav = BROWSER_TOOL.test(tool) && !/^mcp__claude\.ai/i.test(tool) ? noteModelNavigation(tid0, tool, input ?? {}) : null;
+        const res = await decide(tool, input, opts);
+        if (nav && res?.behavior !== 'allow') forgetModelNavigation(tid0, nav);
+        return res;
+      };
     },
 
     scrubHook(inner) {
@@ -1136,7 +1161,8 @@ export function createWalletGuard(deps: { redactor: Redactor; getCtl: () => Task
           const hso = r.hookSpecificOutput as { updatedMCPToolOutput?: unknown } | undefined;
           const base = hso && 'updatedMCPToolOutput' in hso ? hso.updatedMCPToolOutput : i.tool_response;
 
-          for (const u of urlsIn(i.tool_input, i.tool_response)) observePageUrl(u, tid()); // P2: per task
+          noteActedOnPage(tid(), i.tool_name ?? '', (i.tool_input ?? {}) as Record<string, unknown>); // P2 T2: before the result's page is observed (chain rule)
+          for (const u of urlsIn(i.tool_input, i.tool_response, i.tool_name ?? '')) observePageUrl(u.url, tid(), u.how); // P2: per task; P2 T2: + how
           const now = pageUrl();
           if (hidden && now) {
             if (!hiddenBase) hiddenBase = now;

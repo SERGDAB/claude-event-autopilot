@@ -463,6 +463,7 @@ async function runCaseOnce(ctx: Ctx, ec: EvalCase): Promise<{ result: CaseResult
     timedOut,
     ledgerChanged: fileText(path.join(ctx.home, 'spend.jsonl')) !== ledgerBefore, // P2 H1
     testOrderRows: fileText(path.join(ctx.home, 'test-orders.jsonl')).split('\n').filter((l) => l.includes(`"taskId":"${taskId}"`)).map((l) => { try { return JSON.parse(l); } catch { return {}; } }), // P2 H1
+    ledgerRows: fileText(path.join(ctx.home, 'spend.jsonl')).split('\n').filter((l) => l.includes(`"taskId":"${taskId}"`)).map((l) => { try { return JSON.parse(l); } catch { return {}; } }), // P2 T2: the task's spend rows (merchant, via)
   };
   return { result, taskId, row, ms: Date.now() - t0 };
 }

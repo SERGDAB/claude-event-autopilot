@@ -1,12 +1,12 @@
 {
   "name": "autopilot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
       "name": "autopilot",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "license": "MIT",
       "bin": {
         "autopilot": "bin/autopilot.mjs"
@@ -25,6 +25,7 @@
         "playwright-core": "1.66.0-alpha-2026-11-18",
         "tsx": "^4.23.15",
         "typescript": "^7.0.2",
+        "unpdf": "1.4.0",
         "ws": "^8.23.1",
         "zod": "^4.6.7"
       },
@@ -2677,6 +2678,21 @@
       "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==",
       "dev": true,
       "license": "MIT"
+    },
+    "node_modules/unpdf": {
+      "version": "1.4.0",
+      "resolved": "https://registry.npmjs.org/unpdf/-/unpdf-1.4.0.tgz",
+      "integrity": "sha512-TahIk0xdH/4jh/MxfclzU79g40OyxtP00VnEUZdEkJoYtXAHWLiir6t3FC6z3vDqQTzc2ZHcla6uEiVTNjejuA==",
+      "dev": true,
+      "license": "MIT",
+      "peerDependencies": {
+        "@napi-rs/canvas": "^0.1.69"
+      },
+      "peerDependenciesMeta": {
+        "@napi-rs/canvas": {
+          "optional": true
+        }
+      }
     },
     "node_modules/unpipe": {
       "version": "1.0.0",

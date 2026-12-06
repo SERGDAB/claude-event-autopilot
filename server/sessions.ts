@@ -20,6 +20,17 @@
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
 import { readSettings } from './config.js';
 import { setPinnedSessionCheck, setSessionContextResolver } from './browser-host.js';
+import { captureDownloads, incomingDir } from './downloads.js'; // P2 T1
+
+/**
+ * P2 T1: the task a session's downloads belong to. A parallel task's attempt (`<taskId cut to 60>.a<n>`) is looked up
+ * in beginTaskSession's map first (P2 T1 review: a long task id is cut in the lease id); else the lease id without its
+ * attempt suffix (a hands session's lease id is its task id).
+ */
+export const taskOfLease = (id: string) => {
+  for (const [task, key] of taskKeys) if (key === id) return task;
+  return id.replace(/\.a\d+$/, '');
+};
 
 export class SessionCapError extends Error {
   constructor(public max: number, public holders: string[]) {
@@ -83,7 +94,7 @@ export function createSessionPool(o: SessionPoolOptions = {}) {
     const forced = process.env.AUTOPILOT_BROWSER_CHANNEL;
     let last: unknown;
     for (const channel of forced ? [forced] : ['chrome', 'msedge']) {
-      try { return await chromium.launch({ ...(channel === 'chromium' ? {} : { channel }), headless }); } catch (e) { last = e; }
+      try { return await chromium.launch({ ...(channel === 'chromium' ? {} : { channel }), headless, downloadsPath: incomingDir('sessions') }); } catch (e) { last = e; } // P2 T1: + downloadsPath (the cap watch)
     }
     throw new Error(`Could not start Chrome or Edge for an isolated session: ${(last as Error)?.message?.split('\n')[0] ?? last}`);
   }
@@ -126,6 +137,7 @@ export function createSessionPool(o: SessionPoolOptions = {}) {
       const sites = [...new Set((opts.sites ?? []).map((s) => s.toLowerCase()).filter(Boolean))];
       const b = await browser(headless);
       const context = await b.newContext({ viewport: { width: 1280, height: 800 } });
+      captureDownloads(context, { owner: () => taskOfLease(id), incoming: incomingDir('sessions') }); // P2 T1: saved for the session's task
       // read-only copy of the profile's logins for these sites (cookies only; never written back, never on disk)
       let copied = 0;
       const urls = sites.flatMap(urlsFor);

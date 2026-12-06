@@ -10,6 +10,7 @@
 // P2 B3 (owner): CDP screencast frames for the cockpit (no model screenshots; the CDP session runs over Playwright's
 // own pipe), the "active page" (the tab the operator is on), card-context frame suppression, main-document response
 // watching for the wall detector and 429s, and the orphaned-browser profile-lock fix.
+import fs from 'node:fs'; // P2 T1
 import http from 'node:http';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -24,6 +25,7 @@ import { paths } from './config.js';
 import { BROWSER_OUT_DIR } from './wallet.js';
 import { watchResponses } from './walls.js'; // P2 B3
 import { attachRealChrome, consentState, detachRealChrome, isOwnedPage, markUserDetached, noteFallback, notifyRealChrome, realChromeActive, RealChromeUserDetached, touchRealChrome } from './real-chrome.js'; // P2 C4
+import { captureDownloads, incomingDir, profileTaskId } from './downloads.js'; // P2 T1: downloads saved per task (not in real Chrome)
 
 /** The operator's MCP server name. Must contain "playwright": gate/vault/wallet classify browser tools by it. */
 export const PLAYWRIGHT_SERVER = 'playwright';
@@ -309,9 +311,11 @@ export function createBrowserHost(opts: { profileDir?: string; outputDir?: strin
     }
     let lastErr: unknown;
     let killedOrphans = false; // P2 B3: profile locked by an orphaned browser of ours: kill it and retry once
+    const incoming = incomingDir('profile'); // P2 T1: running downloads land where the 25 MB cap watch sees them
+    try { fs.mkdirSync(incoming, { recursive: true }); } catch { /* Playwright creates it too */ }
     for (const channel of channels()) {
       try {
-        const opts = { ...(channel === 'chromium' ? {} : { channel }), headless: false, viewport: VIEWPORT };
+        const opts = { ...(channel === 'chromium' ? {} : { channel }), headless: false, viewport: VIEWPORT, downloadsPath: incoming }; // P2 T1: + downloadsPath
         const c = await chromium.launchPersistentContext(profileDir, opts).catch(async (e: Error) => {
           if (killedOrphans || !PROFILE_LOCKED.test(e.message)) throw e;
           killedOrphans = true;
@@ -321,6 +325,7 @@ export function createBrowserHost(opts: { profileDir?: string; outputDir?: strin
           return chromium.launchPersistentContext(profileDir, opts);
         });
         log(`launched ${channel} on ${profileDir}`);
+        captureDownloads(c, { owner: profileTaskId, incoming }); // P2 T1: AUTOPILOT_HOME/downloads/<task>/, run events
         for (const p of c.pages()) watchPage(p);
         c.on('page', watchPage);
         c.once('close', () => { if (ctx === c) { ctx = null; ctxPromise = null; } dialogs.clear(); active = null; void stopCast(); });

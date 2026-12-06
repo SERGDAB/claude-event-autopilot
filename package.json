@@ -1,6 +1,6 @@
 {
   "name": "autopilot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Hands on the web for coding agents: a gated real browser with a vault, a purchase PIN, an inbox per site and learned replay.",
   "repository": {
@@ -71,6 +71,7 @@
     "playwright-core": "1.66.0-alpha-2026-11-18",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
+    "unpdf": "1.4.0",
     "ws": "^8.23.1",
     "zod": "^4.6.7"
   },

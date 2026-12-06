@@ -355,7 +355,7 @@ async function record(story: Story, log: (s: string) => void) {
 // ------------------------------------------------------------------ title and end cards (plain words; numbers with sources)
 
 // P2 K2 (WAVE-IJL B2/B3): pinned to the release tag; scripts/install-links.mjs rewrites and --check verifies this line
-const INSTALL = ['/plugin marketplace add SERGDAB/claude-event-autopilot#v0.1.0', '/plugin install autopilot@autopilot'];
+const INSTALL = ['/plugin marketplace add SERGDAB/claude-event-autopilot#v0.2.0', '/plugin install autopilot@autopilot'];
 const DRIVER = 'Recorded from a real run on a local demo app. A script made the tool calls the skill makes (no model in the loop).';
 
 function cards(story: Story, result: Record<string, any>, date: string): { title: Card; end: Card } {

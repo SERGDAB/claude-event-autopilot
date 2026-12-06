@@ -176,6 +176,10 @@ export function leanNeeds(text: string): string[] {
   if (/hover|tooltip|mouse ?over/i.test(text)) need.push('hover');
   if (/\bback\b|previous page|history/i.test(text)) need.push('back');
   if (/console|javascript error|js error/i.test(text)) need.push('console');
+  // P2 T1: last (j1/i1 assert the arrays). "label" as a whole word; the plural only with a shipping word ("return
+  // labels", "print / create the labels", "labels for the orders"): a UI test's "labels and buttons" (the bench spec) is not a
+  // shipping label. P2 T1 (review): + the plural with a shipping word.
+  if (/\blabel\b|\b(?:shipping|return|postage|post|parcel|package|address|delivery|print(?:ed)?|create|make|generate|buy|book)\s+(?:the\s+|all\s+|its\s+)?labels\b|\blabels\s+(?:for|of)\s+(?:the\s+|each\s+|all\s+|today'?s\s+)?(?:orders?|packages?|parcels?|shipments?|sales?)\b|etikett|pdf|download|last ned|vedlegg|attachment|receipt|kvittering|frakt/i.test(text)) need.push('files');
   return need;
 }
 
@@ -195,6 +199,7 @@ export function leanDisallowed(o: { playwright: string; screenshots?: boolean; d
     ...(o.needs && !o.needs.includes('back') ? ['browser_navigate_back'] : []),
     ...(o.needs && !o.needs.includes('console') ? ['browser_console_messages'] : [])];
   if (o.needs && !o.needs.includes('upload')) internal.push('test_image'); // P2 J1
+  if (o.needs && !o.needs.includes('files')) internal.push('downloads_list', 'download_read', 'page_pdf_text', 'inbox_attachment'); // P2 T1: kept when the walk mentions labels, PDFs, downloads, attachments, receipts
   return [...internal.map((t) => `mcp__autopilot__${t}`), ...browser.map((t) => `mcp__${o.playwright}__${t}`)];
 }
 

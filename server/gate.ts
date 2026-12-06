@@ -534,10 +534,12 @@ export const createGate: CreateGate = (getCtx) => {
     const isCode = isCodeCall; // P2 M5: computed above
     // P2 E2 (A2): under the default scope of a test the user started, scripts and deletes are risky and never scoped
     // P2 M1: words come from the page (view) when it was read; an unnamed pay-capable control is risky
-    const destructive = !!ctx.ctl.task.siteScopeDefault && strings(view).some((s) => isDestructive(s));
+    // P2 T2: the same for `autopilot do --allow-site` (a delegated task with its own site scope): deletes still ask
+    const askDeletes = !!ctx.ctl.task.siteScopeDefault || (ctx.ctl.task.kind === 'delegated' && !!ctx.ctl.task.allowSites?.length);
+    const destructive = askDeletes && strings(view).some((s) => isDestructive(s));
     const risky = isCode || destructive || dialogRisky || !!resolved?.unnamed || strings(view).some((s) => RISKY.test(s) && !isCartRemoval(s)); // P2 M5: + dialogRisky
     let scoped = doms.length > 0 && doms.every((d) => scopeMatches(ctx.ctl!.scopes(), d));
-    if (scoped && ctx.ctl.task.siteScopeDefault && (isCode || destructive)) scoped = false;
+    if (scoped && askDeletes && (isCode || destructive)) scoped = false; // P2 T2: askDeletes (was siteScopeDefault)
     if (scoped && isCode) scoped = false; // P2 M1: a script could press pay (el.click()) in a dry run; P2 M5 (WAVE-M B4): on every task
     if (scoped && dialogRisky) scoped = false; // P2 M5
     const reversible = !risky && upload === 'ok' && !files.length && isReversibleClick(tool, view); // P2 M1: view

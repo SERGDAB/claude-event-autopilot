@@ -40,6 +40,10 @@
             "type": "boolean",
             "description": "Stop before paying"
           },
+          "allowSite": {
+            "type": "boolean",
+            "description": "With site: the goal is the user's permission for state-changing steps on that site (sign up, publish, buy); purchases still need their PIN, deletes and scripts still ask"
+          },
           "wait": {
             "type": "number",
             "maximum": 45
@@ -312,13 +316,18 @@
     },
     {
       "name": "inbox_create",
-      "description": "Autopilot's own email inbox for a site (for sign-ups instead of the user's email). Type it with {{vault:<site>/username}}.",
+      "description": "Autopilot's own email inbox for a site (for sign-ups instead of the user's email). Type it with {{vault:<site>/username}} ({{vault:<site>/<as>_username}} for an identity).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "site": {
             "type": "string",
             "description": "Site domain"
+          },
+          "as": {
+            "type": "string",
+            "description": "Optional identity for a second account on the same site, e.g. buyer: its own inbox and vault fields <as>_username, <as>_password",
+            "pattern": "^[a-z][a-z0-9]{0,15}$"
           }
         },
         "required": [
@@ -329,13 +338,18 @@
     },
     {
       "name": "inbox_wait",
-      "description": "Wait for a new email in the site's inbox (max 90 s per call) and return it with codes and links.",
+      "description": "Wait for a new email in the site's inbox (max 90 s per call) and return it with codes, links and attachments.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "site": {
             "type": "string",
             "description": "Site domain"
+          },
+          "as": {
+            "type": "string",
+            "description": "Optional identity for a second account on the same site, e.g. buyer: its own inbox and vault fields <as>_username, <as>_password",
+            "pattern": "^[a-z][a-z0-9]{0,15}$"
           },
           "from": {
             "type": "string",
@@ -368,13 +382,13 @@
     },
     {
       "name": "request_purchase",
-      "description": "Call BEFORE paying, on the shop's checkout page, with the exact order summary from the page. Blocks until the user approves with their PIN (a prompt in this terminal) or autopay approves within their limits. Only then can the final pay/place-order button be clicked and card placeholders be typed, on that merchant only.",
+      "description": "Call BEFORE paying, on the shop's checkout page, with the exact order summary from the page. Blocks until the user approves with their PIN (a prompt in this terminal) or autopay approves within their limits. Only then can the final pay/place-order button be clicked and card placeholders be typed, on that merchant only. If the shop itself sent you on to Stripe Checkout (checkout.stripe.com), call it there with merchant = the shop.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "merchant": {
             "type": "string",
-            "description": "Shop domain as in the address bar"
+            "description": "Shop domain as in the address bar (on Stripe Checkout: the shop that sent you there)"
           },
           "items": {
             "type": "array",
@@ -467,6 +481,11 @@
           "field": {
             "type": "string",
             "description": "Default password"
+          },
+          "as": {
+            "type": "string",
+            "description": "Optional identity for a second account on the same site, e.g. buyer: its own inbox and vault fields <as>_username, <as>_password",
+            "pattern": "^[a-z][a-z0-9]{0,15}$"
           }
         },
         "required": [
@@ -488,6 +507,11 @@
           "username": {
             "type": "string",
             "description": "Username or email"
+          },
+          "as": {
+            "type": "string",
+            "description": "Optional identity for a second account on the same site, e.g. buyer: its own inbox and vault fields <as>_username, <as>_password",
+            "pattern": "^[a-z][a-z0-9]{0,15}$"
           }
         },
         "required": [

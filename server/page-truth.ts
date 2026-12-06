@@ -13,8 +13,9 @@
 //                a blank page): the old label rules apply (documented residual for Chrome mode)
 import type { Page, Frame, Locator as PwLocator, ElementHandle } from 'playwright-core';
 import { BROWSER } from './config.js';
-import { isFinalPayClick, markJudgedFinal } from './purchase.js';
+import { isFinalPayClick, markJudgedFinal, markJudgedPage, moneyIn } from './purchase.js'; // P2 T2: markJudgedPage, moneyIn
 import { isReversibleClick } from './autonomy.js';
+import { isProcessorHostName } from './card-frames.js'; // P2 T2
 
 type Input = Record<string, unknown>;
 
@@ -59,6 +60,11 @@ export type Verdict = {
   checkout: boolean;
   /** P2 M5: every fact of every judged element (identity for the re-check right before the click) */
   print: string;
+  /** P2 T2: the top URL of the tab the judged element is in */
+  top?: string;
+  /** P2 T2: a final pay on a processor checkout page: the money amounts that page shows ("NOK 10,00 | NOK 10,00"),
+   * '' when it shows none, absent when it could not be read */
+  pageAmounts?: string;
 };
 
 export type Truth =
@@ -461,9 +467,29 @@ async function pagesFor(taskId?: string): Promise<Page[] | 'none' | 'lost'> {
   try { return [p, ...p.context().pages().filter((x) => x !== p && !x.isClosed())]; } catch { return [p]; }
 }
 
+/** P2 T2: the money amounts a page's top document shows (Playwright's own world reads the text, not page script). */
+async function pageAmountsOf(page: Page): Promise<string | undefined> {
+  const text = await within(page.locator('body').innerText({ timeout: TIMEOUT }), TIMEOUT + 500, null as string | null);
+  if (text === null) return undefined;
+  return amountsShown(moneyIn(text));
+}
+/**
+ * P2 T2 (review): the readings joined for the processor pay check, once each. Past 60, the largest readings and one
+ * reading of every other currency shown are kept (the check refuses an amount over the approved total or any other
+ * currency: the cut never drops the reading that refuses).
+ */
+export function amountsShown(all: { value: number; currency?: string; raw: string }[], max = 60): string {
+  const once = [...new Map(all.map((a) => [a.raw, a])).values()];
+  if (once.length <= max) return once.map((a) => a.raw).join(' | ');
+  const top = new Set([...once].sort((a, b) => b.value - a.value).slice(0, max));
+  for (const a of once) if (![...top].some((x) => (x.currency ?? '') === (a.currency ?? ''))) top.add(a);
+  return once.filter((a) => top.has(a)).map((a) => a.raw).join(' | ');
+}
+
 async function judgeActs(acts: Act[], pages: Page[]): Promise<Truth> {
   const all: Raw[] = [];
   let topUrl = pages[0]?.url() ?? '';
+  let topPage: Page | undefined = pages[0]; // P2 T2
   let onlyText = acts.length > 0; // P2 M5: every act was typing into a text field (nothing to judge)
   const many = (t: string) => ({ state: 'unresolved' as const, why: `“${t.slice(0, 60)}” matches more than ${MAX_MATCHES} elements; use a ref from a fresh snapshot` }); // P2 M6 (WAVE-M S7)
   for (const a of acts) {
@@ -496,6 +522,7 @@ async function judgeActs(acts: Act[], pages: Page[]): Promise<Truth> {
         if (fields && !a.submit) continue;
         onlyText = false;
         topUrl = hit.page.url();
+        topPage = hit.page; // P2 T2
         const f = await factsOf(hit.loc, fields ? 'submit' : 'select');
         if (f === 'many') return many(a.target);
         if (!f) return { state: 'unresolved', why: `“${a.target.slice(0, 60)}” could not be read` };
@@ -509,6 +536,7 @@ async function judgeActs(acts: Act[], pages: Page[]): Promise<Truth> {
     if (!hits.length) return { state: 'unresolved', why: `“${a.target.slice(0, 60)}” is not on the page now` };
     for (const hit of hits) {
       topUrl = hit.page.url();
+      topPage = hit.page; // P2 T2
       const f = await factsOf(hit.loc, a.kind === 'submit' ? 'submit' : a.as);
       if (f === 'many') return many(a.target);
       if (!f) return { state: 'unresolved', why: `“${a.target.slice(0, 60)}” could not be read` };
@@ -517,7 +545,14 @@ async function judgeActs(acts: Act[], pages: Page[]): Promise<Truth> {
     }
   }
   if (onlyText) return { state: 'none' };
-  return { state: 'resolved', ...(await classify(all, topUrl)) };
+  // P2 T2: where the element is, and for a final pay on a processor checkout page the amounts the page shows (the
+  // purchase gate checks them against the approval; absent = unreadable, which it refuses there)
+  const v = await classify(all, topUrl);
+  v.top = topUrl;
+  let host = '';
+  try { host = new URL(topUrl).hostname; } catch { /* about:blank */ }
+  if (v.finalPay && topPage && isProcessorHostName(host)) { const amounts = await pageAmountsOf(topPage); if (amounts !== undefined) v.pageAmounts = amounts; }
+  return { state: 'resolved', ...v };
 }
 
 // ---------------------------------------------------------------- the view
@@ -547,6 +582,7 @@ const done = (truth: Truth, tool: string, input: Input): { truth: Truth; view: I
   if (truth.state !== 'resolved') return { truth, view: input };
   const view = viewOf(tool, input, truth);
   markJudgedFinal(view, truth.finalPay);
+  if (truth.top) markJudgedPage(view, { url: truth.top, ...(truth.pageAmounts !== undefined ? { amounts: truth.pageAmounts } : {}) }); // P2 T2
   return { truth, view };
 };
 
@@ -582,6 +618,7 @@ async function judgeFresh(taskId: string | undefined, tool: string, input: Input
     const view = { ...input, actions: steps.map((s, i) => (acts[i].length ? { name: s.tool, input: viewOf(s.tool, s.input, truth) } : (input.actions as unknown[])[i])) };
     markJudgedFinal(view, truth.finalPay);
     for (const [i, a] of (view.actions as { input?: Input }[]).entries()) if (acts[i].length && a?.input) markJudgedFinal(a.input, truth.finalPay);
+    if (truth.top) markJudgedPage(view, { url: truth.top }); // P2 T2 (a batch never pays: no amounts)
     return { truth, view };
   } catch (e) {
     return { truth: { state: 'unresolved', why: `the page could not be checked (${String((e as Error)?.message ?? e).slice(0, 80)})` }, view: input };

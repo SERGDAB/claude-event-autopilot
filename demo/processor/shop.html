@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kortbytte</title>
+<!-- P2 T2: demo marketplace (local only, nothing is charged). Buying a listing goes on to a fake Stripe Checkout page on
+     checkout.pay.localhost (demo/processor/checkout.html), the way real marketplaces send buyers to Stripe Checkout. -->
+<style>
+  :root { --ink:#1f2937; --mute:#6b7280; --line:#e5e7eb; --bg:#f8fafc; --brand:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:22px; padding:16px 44px; background:#fff; border-bottom:1px solid var(--line); }
+  .logo { font-weight:800; font-size:20px; color:var(--brand); text-decoration:none; letter-spacing:-0.02em; }
+  nav a { color:var(--mute); text-decoration:none; margin-right:16px; }
+  main { max-width:980px; margin:0 auto; padding:28px 44px 48px; }
+  h1 { font-size:28px; margin:0 0 6px; letter-spacing:-0.02em; }
+  .sub { color:var(--mute); margin:0 0 24px; }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; text-decoration:none; color:inherit; display:block; }
+  .card .img, .big-img { display:flex; align-items:center; justify-content:center; background:#fef3c7; }
+  .card .img { height:150px; font-size:60px; }
+  .card .body { padding:14px 16px; }
+  .price { font-weight:700; font-size:18px; }
+  .muted { color:var(--mute); font-size:13px; }
+  .two { display:grid; grid-template-columns:1.2fr 1fr; gap:28px; align-items:start; }
+  .big-img { height:300px; font-size:120px; border-radius:14px; border:1px solid var(--line); }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:14px; }
+  .line { display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px solid var(--line); }
+  .total { font-weight:700; border:0; }
+  button, .btn { font:inherit; cursor:pointer; border:0; border-radius:10px; padding:11px 18px; background:var(--brand); color:#fff; font-weight:600; text-decoration:none; display:inline-block; }
+  button.stripe { background:#635bff; width:100%; margin-top:12px; }
+  button:disabled { opacity:.6; cursor:progress; }
+  .badge { display:inline-block; border-radius:999px; padding:2px 10px; font-size:12px; font-weight:600; background:#dcfce7; color:#15803d; }
+  .sold { background:#fee2e2; color:#b91c1c; }
+  .err { color:#b91c1c; font-size:13px; margin-top:8px; }
+  .ok { text-align:center; padding:40px 20px; }
+  .tick { width:64px; height:64px; border-radius:50%; background:#dcfce7; color:#15803d; display:flex; align-items:center; justify-content:center; font-size:32px; margin:0 auto 16px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">Kortbytte</a>
+  <nav><a href="/">Annonser</a><a href="/">Selg kort</a><a href="/">Kjøp og salg</a></nav>
+  <span class="muted" style="margin-left:auto">Demo-markedsplass · ingenting belastes</span>
+</header>
+<main id="app"><p class="sub">Laster…</p></main>
+<script>
+const app = document.getElementById('app');
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const kr = (n) => `${n} kr`;
+const nok = (n) => `NOK ${Number(n).toLocaleString('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+let listings = [];
+
+async function load() {
+  try { listings = (await (await fetch('/api/listings', { cache: 'no-store' })).json()).listings || []; } catch { listings = []; }
+  render();
+}
+
+function render() {
+  const p = location.pathname;
+  if (p === '/takk') return renderThanks();
+  const m = /^\/listing\/([a-z0-9-]+)$/.exec(p);
+  if (m) return renderListing(m[1]);
+  app.innerHTML = `<h1>Pokémon-kort til salgs</h1><p class="sub">Kjøp trygt med kort: betalingen går via Stripe.</p>
+    <div class="grid">${listings.map((l) => `<a class="card" href="/listing/${esc(l.id)}">
+      <div class="img">${l.emoji}</div><div class="body"><b>${esc(l.title)}</b><div class="muted">${esc(l.condition)} · selger ${esc(l.seller)}</div>
+      <div class="price">${kr(l.price)}</div>${l.sold ? '<span class="badge sold">Solgt</span>' : ''}</div></a>`).join('')}</div>`;
+}
+
+function renderListing(id) {
+  const l = listings.find((x) => x.id === id);
+  if (!l) { app.innerHTML = '<h1>Fant ikke annonsen</h1><a class="btn" href="/">Til annonsene</a>'; return; }
+  app.innerHTML = `<div class="two"><div class="big-img">${l.emoji}</div><div>
+      <h1>${esc(l.title)}</h1><p class="muted">${esc(l.condition)} · selger <b>${esc(l.seller)}</b> · annonse ${esc(l.id)}</p>
+      <div class="price" style="font-size:26px">${kr(l.price)}</div>
+      ${l.sold ? '<p><span class="badge sold">Solgt</span></p>'
+        : `<button id="buyBtn" style="margin-top:14px">Kjøp</button>
+      <div class="panel" id="buyPanel" hidden>
+        <h3 style="margin:0 0 8px">Oppsummering</h3>
+        <div class="line"><span>${esc(l.title)}</span><span>${kr(l.price)}</span></div>
+        <div class="line"><span>Frakt</span><span>0 kr</span></div>
+        <div class="line total"><span>Totalt</span><span id="buyTotal">${kr(l.price)}</span></div>
+        <p class="muted">Du betaler med kort hos Stripe. Kortet skrives inn på Stripe sin side, ikke her hos Kortbytte.</p>
+        <button class="stripe" id="toStripe">Fortsett til Stripe</button>
+        <div class="err" id="buyErr" role="alert"></div>
+      </div>`}
+    </div></div>`;
+  const buy = document.getElementById('buyBtn');
+  if (!buy) return;
+  buy.addEventListener('click', () => { document.getElementById('buyPanel').hidden = false; buy.hidden = true; });
+  document.getElementById('toStripe').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'Sender deg til Stripe…';
+    try {
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ listing: l.id }) });
+      const j = await r.json();
+      if (!r.ok || !j.checkoutUrl) throw new Error(j.error || 'Kunne ikke starte betalingen.');
+      window.location.assign(j.checkoutUrl); // as real marketplaces do with Stripe's checkoutUrl
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Fortsett til Stripe';
+      document.getElementById('buyErr').textContent = err.message;
+    }
+  });
+}
+
+async function renderThanks() {
+  const id = new URLSearchParams(location.search).get('session_id') || '';
+  let o = { status: 'unknown' };
+  try { o = await (await fetch(`/api/order?session_id=${encodeURIComponent(id)}`, { cache: 'no-store' })).json(); } catch { /* keep unknown */ }
+  if (o.status === 'paid') {
+    app.innerHTML = `<div class="ok"><div class="tick">✓</div><h1>Takk for kjøpet!</h1>
+      <p class="sub">Ordre <b id="orderNo">#${esc(o.orderNo)}</b> · ${esc(o.item)} · <span id="paidTotal">${kr(o.amount)}</span></p>
+      <p>Betalt ${nok(o.amount)} med ${esc(o.brand)} •••• ${esc(o.last4)}</p>
+      <p><span class="badge">Kjøpt</span> Selger lager fraktetiketten.</p>
+      <a class="btn" href="/listing/${esc(o.listing)}">Til annonsen</a></div>`;
+  } else if (o.status === 'open') {
+    app.innerHTML = `<h1>Betalingen er ikke fullført</h1><p class="sub">Ingenting er belastet. Du kan prøve igjen fra annonsen.</p><a class="btn" href="/listing/${esc(o.listing)}">Til annonsen</a>`;
+  } else {
+    app.innerHTML = '<h1>Fant ikke betalingen</h1><p class="sub">Lenken er ugyldig eller utløpt.</p><a class="btn" href="/">Til annonsene</a>';
+  }
+}
+
+load();
+</script>
+</body>
+</html>

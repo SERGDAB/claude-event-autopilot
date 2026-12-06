@@ -13,7 +13,8 @@ import { paths } from './config.js';
 import { captureSecret, storeSecret } from './secrets.js';
 import { generatePassword, vaultList, vaultSet } from './vault.js';
 import { purchaseTools, recordIfOrdered } from './purchase.js'; // [checkout]
-import { mailboxTools } from './mailbox.js'; // [mailbox]
+import { checkIdentity, identityArg, identityField, mailboxTools } from './mailbox.js'; // [mailbox]; P2 T1: identities
+import { downloadTools } from './downloads.js'; // P2 T1: downloads_list, download_read, page_pdf_text
 import { collectHooks, finishVeto } from './hooks.js'; // P2: builder tools (server/plugins.ts); P2 E3: finishVeto
 import { logError } from './log.js'; // P2 C1: structured log
 import { makeTestImage, savePlaybook } from './autonomy.js'; // P2 E2
@@ -283,19 +284,29 @@ export function createInternalTools(deps: InternalToolsDeps): InternalTools {
       }),
 
     tool('vault_new_password',
-      'Create a strong password for a new account and store it in the vault (you never see it). Returns the placeholder to type, e.g. into the sign-up form password and confirm fields. Also store the username/email you use with vault_store_username.',
-      { site: z.string().describe('the site domain, e.g. nordic-mugs.localhost'), field: z.string().default('password') },
-      async ({ site, field }) => {
+      'Create a strong password for a new account and store it in the vault (you never see it). Returns the placeholder to type, e.g. into the sign-up form password and confirm fields. Also store the username/email you use with vault_store_username. ' +
+      'A second account on the same site: pass as (e.g. "buyer"); it is stored as buyer_password.', // P2 T1
+      { site: z.string().describe('the site domain, e.g. nordic-mugs.localhost'), field: z.string().default('password'), as: identityArg }, // P2 T1: + as
+      async ({ site, field, as }) => {
+        let id: string | undefined;
+        try { id = checkIdentity(as); } catch (e) { return text((e as Error).message, true); } // P2 T1
+        const f = identityField(field, id);
         const pw = generatePassword();
         redactor.add(pw);
-        vaultSet(site, field, pw);
-        return text(`Stored a new ${field} for ${site}. Type it with {{vault:${site.toLowerCase()}/${field.toLowerCase()}}}.`);
+        vaultSet(site, f, pw);
+        return text(`Stored a new ${f} for ${site}${id ? ` (identity ${id})` : ''}. Type it with {{vault:${site.toLowerCase()}/${f.toLowerCase()}}}.`);
       }),
 
     tool('vault_store_username',
-      'Remember the username or email used for a site (not secret, but kept with its password).',
-      { site: z.string(), username: z.string() },
-      async ({ site, username }) => { vaultSet(site, 'username', username); return text(`Saved username for ${site}: {{vault:${site.toLowerCase()}/username}}`); }),
+      'Remember the username or email used for a site (not secret, but kept with its password). With as (e.g. "buyer") it is that identity\'s: buyer_username.', // P2 T1
+      { site: z.string(), username: z.string(), as: identityArg }, // P2 T1: + as
+      async ({ site, username, as }) => {
+        let id: string | undefined;
+        try { id = checkIdentity(as); } catch (e) { return text((e as Error).message, true); } // P2 T1
+        const f = identityField('username', id);
+        vaultSet(site, f, username);
+        return text(id ? `Saved username for ${site} (identity ${id}): {{vault:${site.toLowerCase()}/${f}}}` : `Saved username for ${site}: {{vault:${site.toLowerCase()}/username}}`);
+      }),
 
     tool('report_step',
       'Scenario tests only: record the result of one scenario step for the test report (call it for EVERY step, in order). The current screenshot is attached automatically. Use handoff when the user had to do the step, skipped when it was not needed.',
@@ -415,7 +426,8 @@ export function createInternalTools(deps: InternalToolsDeps): InternalTools {
 
     // [checkout] request_purchase (server/purchase.ts)
     ...purchaseTools({ bus, getCtl, latestFrame: () => frames.latest(), getDomain: () => deps.getDomain?.() }),
-    ...mailboxTools({ redactor, getCtl }), // [mailbox] inbox_create, inbox_wait, inbox_list, inbox_save_receipt
+    ...mailboxTools({ redactor, getCtl }), // [mailbox] inbox_create, inbox_wait, inbox_list, inbox_save_receipt; P2 T1: inbox_attachment
+    ...downloadTools({ redactor, getCtl }), // P2 T1: downloads_list, download_read, page_pdf_text
     // P2: tools from registered hooks (each is the result of the SDK's tool()); deps are these internal-tool deps.
     ...collectHooks<ReturnType<typeof tool>>('internalTools', deps),
   ];

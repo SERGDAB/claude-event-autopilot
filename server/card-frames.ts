@@ -84,3 +84,60 @@ export function cardFrameRefusal(frameUrl: string): string {
   return `Card details were not typed: this field is inside a frame from ${host || 'an unknown page'}, which is not the shop's own page and not a known payment provider's card form. ` +
     'Hand off with ask_user kind "payment" so the user types the card. (If the user trusts this payment provider, they can add it themselves in their own terminal: autopilot pay card-frame add <host>.)';
 }
+
+// ---------------------------------------------------------------- P2 T2: processor checkout pages
+// A purchase approved for merchant M may continue on a processor's hosted checkout page P (server/purchase.ts, chain
+// rule): the shop sends the browser there and the card is typed on P's own page. The list is exact (host equality,
+// never a subdomain, scheme from the real URL):
+//   - https://checkout.stripe.com (Stripe Checkout; https only, default port)
+//   - http://checkout.pay.localhost:<any port> (the local fake Stripe Checkout of demo/ and the evals), only for a
+//     purchase on a local test shop (*.localhost, *.test)
+// Nothing else is a processor page, and nothing on this list is ever a merchant.
+
+/** Stripe Checkout's hosted payment page. */
+export const STRIPE_CHECKOUT_HOST = 'checkout.stripe.com';
+/** The local fake Stripe Checkout (demo/processor, evals). */
+export const LOCAL_CHECKOUT_HOST = 'checkout.pay.localhost';
+/** The exact processor checkout hosts, by name. */
+export const PROCESSOR_HOSTS: readonly string[] = [STRIPE_CHECKOUT_HOST, LOCAL_CHECKOUT_HOST];
+/** Is this host name (no scheme) one of the processor checkout hosts? Exact. */
+export const isProcessorHostName = (host: string | undefined): boolean => !!host && PROCESSOR_HOSTS.includes(norm(host));
+/** A local test shop: the only merchants the local fake checkout may take a payment for. */
+export const isLocalTestShop = (merchant: string): boolean => /(^|\.)localhost$|\.test$/.test(norm(merchant).replace(/^www\./, ''));
+/** The name shown to the user ("paid on Stripe Checkout (checkout.stripe.com)"). */
+export const processorName = (host: string): string => (isProcessorHostName(host) ? 'Stripe Checkout' : host);
+
+/**
+ * The exact processor checkout host of this page URL for a purchase on `merchant`, or null. Pure.
+ * https://checkout.stripe.com/... (no other scheme or port); http://checkout.pay.localhost:<port>/... only when the
+ * merchant is a local test shop. No credentials in the URL.
+ */
+export function processorHostOf(url: string, merchant: string): string | null {
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  if (u.username || u.password) return null;
+  const host = norm(u.hostname);
+  if (host === STRIPE_CHECKOUT_HOST) return u.protocol === 'https:' && !u.port ? host : null;
+  if (host === LOCAL_CHECKOUT_HOST) return u.protocol === 'http:' && isLocalTestShop(merchant) ? host : null;
+  return null;
+}
+
+/**
+ * May a card value go into a child frame of the processor page `processor`? Only the processor's own frames (same
+ * exact host and scheme rule) and, on Stripe Checkout, Stripe's card-field host js.stripe.com. Not the general list
+ * (CARD_FRAME_HOSTS, the shop's frames, hosts the user added): on P only P's own fields take the card. Pure.
+ */
+export function isProcessorCardFrameUrl(frameUrl: string, processor: string, merchant: string): boolean {
+  if (processorHostOf(frameUrl, merchant) === processor) return true;
+  let u: URL;
+  try { u = new URL(frameUrl); } catch { return false; }
+  return processor === STRIPE_CHECKOUT_HOST && u.protocol === 'https:' && !u.port && norm(u.hostname) === 'js.stripe.com';
+}
+
+/** The refusal for a card field in a frame that is not the processor page's own. */
+export function processorFrameRefusal(frameUrl: string, processor: string): string {
+  let host = '';
+  try { host = new URL(frameUrl).hostname; } catch { /* not a URL */ }
+  return `Card details were not typed: this field is inside a frame from ${host || 'an unknown page'}, not ${processorName(processor)}'s own card form (${processor}). ` +
+    'Type the card only into the payment page\'s own fields, or hand off with ask_user kind "payment".';
+}

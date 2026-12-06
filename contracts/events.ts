@@ -62,7 +62,10 @@ export type UIEventBase = // P2 F2: was UIEvent (UIEvent = this + the task envel
   /** One browser action's evidence (full record on disk). id = tool_use id. noop: nothing observable changed. */
   | { t: 'evidence'; id: string; tool: string; urlBefore?: string; urlAfter?: string; snapHash?: string; noop: boolean; frameOrigin?: string; ms: number }
   /** Replay progress of a learned flow (contracts/flow.ts). step/of are 1-based counts. */
-  | { t: 'replay'; taskId: string; flowId: string; version: number; state: 'start' | 'step' | 'repair' | 'done' | 'abandoned'; step?: number; of?: number };
+  | { t: 'replay'; taskId: string; flowId: string; version: number; state: 'start' | 'step' | 'repair' | 'done' | 'abandoned'; step?: number; of?: number }
+  /** P2 T1: a browser download or a saved mail attachment (server/downloads.ts): saved for the task, cancelled (over the
+   *  cap) or failed. name is the saved (safe) file name; host the site it came from; stamped with `task`. */
+  | { t: 'download'; name: string; size: number; type: string; host: string; state: 'saved' | 'cancelled' | 'failed'; note?: string };
 
 /** P2 F2: every event may name its task (several tasks run at once). Optional: old recordings and the cockpit work without it. */
 export type UIEvent = UIEventBase & { task?: string };

@@ -86,14 +86,25 @@ program.command('do')
   .option('--project <dir>', 'project directory')
   .option('--wait <seconds>', 'max seconds to wait before returning', num, 45)
   .option('--dry-run', 'stop at the payment step; never press pay/place-order') // [checkout]
-  .action(async (goal: string, o: { site?: string; project?: string; wait: number; dryRun?: boolean }) => {
+  .option('--allow-site', 'with --site: the goal is the user permission for state-changing steps on that site (sign up, publish, buy...); purchases still need the PIN, deletes and scripts still ask') // P2 T2
+  .action(async (goal: string, o: { site?: string; project?: string; wait: number; dryRun?: boolean; allowSite?: boolean }) => {
+    // P2 T2: --allow-site works like `test --allow-site`, and only together with --site
+    let allowSites: string[] | undefined;
+    if (o.allowSite) {
+      if (!o.site) return out({ error: '--allow-site needs --site <domain>: the one site whose state-changing steps it allows' });
+      const host = (await import('../server/autonomy.js')).siteHost(o.site);
+      if (!host) return out({ error: `--site ${o.site} is not a domain` });
+      allowSites = [host];
+    }
     const info = await ensureServer();
     const { id } = await api<{ id: string }>(info, 'POST', '/api/tasks', {
       goal, source: 'claude_code',
       ...(o.site ? { site: o.site } : {}), ...(o.project ? { projectDir: path.resolve(o.project) } : {}),
       ...(o.dryRun ? { dryRun: true } : {}), // [checkout]
+      ...(allowSites ? { allowSites } : {}), // P2 T2
     });
-    out(await waitFor(info, id, o.wait));
+    const res = await waitFor(info, id, o.wait);
+    out(allowSites ? { ...res, site_scope: `${allowSites[0]} (--allow-site; purchases still need your PIN, deletes and scripts still ask)` } : res); // P2 T2
   });
 
 // P2: website tests. Autopilot signs up with its own inbox and vault password, runs the steps, returns a report.
@@ -515,6 +526,7 @@ registerSetup(program); // [checkout] autopilot setup / doctor (cli/setup.ts)
 (await import('./commands/verify.js')).registerVerify(program); // P2 E1: autopilot verify (test what I just changed)
 (await import('./commands/bench.js')).registerBench(program); // P2 F3: autopilot bench bugbash
 (await import('./commands/oracles.js')).registerOracles(program); // P2 I2: autopilot oracles compile|checks|findings|repro|sweep
+(await import('./commands/read.js')).registerRead(program); // P2 S2: autopilot read <site> "<what>" (request-tier reads)
 
 try {
   await program.parseAsync(process.argv);

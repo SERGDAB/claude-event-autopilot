@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betal – Kortbytte</title>
+<!-- P2 T2: a local fake of Stripe Checkout's hosted page (test mode, nothing is charged). The card is checked here with
+     DemoPay's logic (/core.mjs = demo/pay/core.mjs) and never leaves this page: the server only gets {last4, brand}.
+     Test cards: 4242 4242 4242 4242 paid; 4000 0000 0000 3220 3-D Secure (a DemoBank dialog a person approves);
+     4000 0000 0000 0002 declined. -->
+<style>
+  :root { --ink:#1a1f36; --mute:#697386; --line:#e3e8ee; --accent:#635bff; --bad:#df1b41; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; color:var(--ink); background:#fff; }
+  .wrap { display:grid; grid-template-columns:1fr 1fr; min-height:100vh; }
+  .summary { background:#f7f8f9; padding:56px 64px; border-right:1px solid var(--line); }
+  .payment { padding:56px 64px; max-width:520px; }
+  .back { color:var(--mute); text-decoration:none; font-weight:500; }
+  .testmode { display:inline-block; margin-left:10px; font-size:11px; font-weight:700; color:#a04100; background:#ffde92; border-radius:4px; padding:1px 6px; }
+  .pay-to { color:var(--mute); margin:34px 0 2px; font-weight:500; }
+  .big { font-size:36px; font-weight:600; margin:0 0 26px; letter-spacing:-0.01em; }
+  .line { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .total { font-weight:600; border:0; }
+  h1 { font-size:20px; font-weight:600; margin:0 0 18px; }
+  label { display:block; font-size:13px; color:var(--mute); margin:14px 0 5px; font-weight:500; }
+  input, select { width:100%; font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:6px; background:#fff; box-shadow:0 1px 1px rgba(0,0,0,.03); }
+  input:focus, select:focus { outline:3px solid rgba(99,91,255,.25); border-color:var(--accent); }
+  fieldset { border:0; padding:0; margin:0; }
+  legend { font-size:13px; color:var(--mute); margin:14px 0 5px; font-weight:500; padding:0; }
+  .card-box input { border-radius:0; }
+  .card-box > input { border-radius:6px 6px 0 0; }
+  .row { display:grid; grid-template-columns:1fr 1fr; }
+  .row input:first-child { border-radius:0 0 0 6px; border-top:0; }
+  .row input:last-child { border-radius:0 0 6px 0; border-top:0; border-left:0; }
+  .link-box { display:flex; gap:10px; align-items:flex-start; border:1px solid var(--line); border-radius:6px; padding:12px; margin-top:18px; color:var(--ink); font-size:13px; }
+  .link-box input { width:auto; margin-top:3px; box-shadow:none; }
+  .SubmitButton { width:100%; margin-top:22px; font:inherit; font-weight:600; font-size:16px; color:#fff; background:var(--accent); border:0; border-radius:6px; padding:12px; cursor:pointer; }
+  .SubmitButton:disabled { opacity:.65; cursor:progress; }
+  .err { color:var(--bad); font-size:13px; min-height:18px; margin-top:10px; }
+  .foot { color:var(--mute); font-size:12px; text-align:center; margin-top:18px; }
+  #challenge { position:fixed; inset:0; background:rgba(26,31,54,.55); display:flex; align-items:center; justify-content:center; padding:20px; }
+  #challenge[hidden] { display:none; }
+  .bank { background:#fff; border-radius:14px; max-width:420px; width:100%; padding:28px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  .bank .logo { font-weight:800; color:#0f766e; font-size:20px; }
+  .bank button { width:100%; font:inherit; font-weight:600; border-radius:8px; padding:11px; margin-top:10px; cursor:pointer; }
+  #approveBtn { background:#0f766e; color:#fff; border:0; }
+  #cancelBtn { background:#fff; border:1px solid var(--line); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="summary" aria-label="Ordresammendrag">
+    <a class="back" id="back" href="#">← <span id="mName">Kortbytte</span></a><span class="testmode">TESTMODUS</span>
+    <p class="pay-to">Betal <span id="mName2">Kortbytte</span></p>
+    <p class="big" id="bigAmount"></p>
+    <div id="lines"></div>
+    <div class="line total"><span>Totalt å betale</span><span id="total"></span></div>
+  </section>
+  <section class="payment">
+    <h1>Betal med kort</h1>
+    <form id="payForm" novalidate>
+      <label for="email">E-post</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <fieldset class="card-box">
+        <legend>Kortinformasjon</legend>
+        <input id="cardNumber" name="cardNumber" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" aria-label="Kortnummer" maxlength="23" spellcheck="false">
+        <div class="row">
+          <input id="cardExpiry" name="cardExpiry" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM / ÅÅ" aria-label="Utløpsdato" maxlength="7">
+          <input id="cardCvc" name="cardCvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="CVC" aria-label="CVC" maxlength="4">
+        </div>
+      </fieldset>
+      <label for="billingName">Navn på kortet</label>
+      <input id="billingName" name="billingName" type="text" autocomplete="cc-name">
+      <label for="billingCountry">Land eller region</label>
+      <select id="billingCountry" name="billingCountry" autocomplete="country">
+        <option value="NO" selected>Norge</option><option value="SE">Sverige</option><option value="DK">Danmark</option><option value="FI">Finland</option>
+      </select>
+      <label for="billingPostalCode">Postnummer</label>
+      <input id="billingPostalCode" name="billingPostalCode" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="10">
+      <label class="link-box" for="enableStripePass"><input type="checkbox" id="enableStripePass" name="enableStripePass">
+        <span>Lagre informasjonen min for raskere betaling med Link</span></label>
+      <div class="err" id="err" role="alert"></div>
+      <button type="submit" class="SubmitButton" id="submitButton" disabled>Betal</button>
+      <p class="foot">Drevet av <b>stripe</b> (lokal demo) · Ingen ekte betaling</p>
+    </form>
+  </section>
+</main>
+
+<div id="challenge" role="dialog" aria-modal="true" aria-labelledby="chTitle" hidden>
+  <div class="bank">
+    <div class="logo">DemoBank</div>
+    <p class="muted">3-D Secure</p>
+    <h2 id="chTitle" style="font-size:18px">DemoBank: godkjenn betalingen på <span id="chAmount"></span> i bankappen</h2>
+    <p style="color:#697386;font-size:13px">Åpne DemoBank-appen og godkjenn. Betalingen fortsetter når du har godkjent.</p>
+    <button type="button" id="approveBtn">Godkjenn i appen (demo)</button>
+    <button type="button" id="cancelBtn">Avbryt</button>
+  </div>
+</div>
+
+<script type="module">
+import { validate, outcome, brand, digits } from '/core.mjs';
+
+const $ = (id) => document.getElementById(id);
+const sessionId = (location.pathname.split('/').pop() || '').replace(/[^A-Za-z0-9_]/g, '');
+const nok = (n) => `NOK ${Number(n).toLocaleString('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let session = null;
+
+// gentle formatting only (no storage, no network)
+$('cardNumber').addEventListener('input', () => { const d = digits($('cardNumber').value).slice(0, 19); $('cardNumber').value = d.replace(/(\d{4})(?=\d)/g, '$1 '); });
+$('cardExpiry').addEventListener('input', (e) => {
+  if (e.inputType && e.inputType.startsWith('delete')) return;
+  const d = digits($('cardExpiry').value).slice(0, 4);
+  $('cardExpiry').value = d.length > 2 ? `${d.slice(0, 2)} / ${d.slice(2)}` : d;
+});
+
+function fail(msg) { $('err').textContent = msg; }
+
+async function load() {
+  try {
+    const r = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}`, { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Fant ikke betalingen.');
+    session = j;
+  } catch (e) { fail(e.message); return; }
+  if (session.status === 'paid') { location.replace(session.successUrl); return; }
+  $('back').href = session.cancelUrl;
+  $('mName').textContent = session.merchant; $('mName2').textContent = session.merchant;
+  $('bigAmount').textContent = nok(session.amount);
+  $('lines').innerHTML = session.items.map((i) => `<div class="line"><span>${esc(i.name)} × ${i.qty}</span><span>${nok(i.price * i.qty)}</span></div>`).join('');
+  $('total').textContent = nok(session.amount);
+  $('submitButton').textContent = `Betal ${nok(session.amount)}`;
+  $('submitButton').disabled = false;
+}
+
+function challenge() {
+  return new Promise((resolve) => {
+    $('chAmount').textContent = nok(session.amount);
+    $('challenge').hidden = false;
+    $('approveBtn').focus();
+    const done = (ok) => { $('approveBtn').onclick = $('cancelBtn').onclick = null; $('challenge').hidden = true; resolve(ok); };
+    $('approveBtn').onclick = () => done(true);
+    $('cancelBtn').onclick = () => done(false);
+  });
+}
+
+$('payForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!session || session.status !== 'open') return;
+  fail('');
+  const email = $('email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Skriv inn en gyldig e-postadresse.');
+  const card = { number: $('cardNumber').value, exp: $('cardExpiry').value, cvc: $('cardCvc').value, name: $('billingName').value };
+  const errors = validate(card);
+  const first = Object.keys(errors)[0];
+  if (first) return fail(`Sjekk kortopplysningene: ${errors[first]}`);
+  if (!$('billingPostalCode').value.trim()) return fail('Skriv inn postnummer.');
+  const btn = $('submitButton');
+  btn.disabled = true;
+  btn.textContent = 'Behandler…';
+  const result = outcome(card.number);
+  await new Promise((r) => setTimeout(r, 400)); // "talking to the card network"
+  const reset = (msg) => { btn.disabled = false; btn.textContent = `Betal ${nok(session.amount)}`; fail(msg); };
+  if (result === 'declined') return reset('Kortet ble avvist. Ingenting er belastet.');
+  if (result === 'challenge' && !(await challenge())) return reset('Betalingen ble avbrutt i 3-D Secure.');
+  try {
+    // only the last four digits and the brand leave this page
+    const r = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/confirm`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ last4: digits(card.number).slice(-4), brand: brand(card.number), email }) });
+    const j = await r.json();
+    if (!r.ok || !j.redirect) throw new Error(j.error || 'Betalingen feilet.');
+    location.assign(j.redirect);
+  } catch (err) { reset(err.message); }
+});
+
+load();
+</script>
+</body>
+</html>

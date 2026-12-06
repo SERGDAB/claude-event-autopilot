@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kjøp og salg – ordre (demo)</title>
+<!-- P2 T1: a demo seller's order page for testing shipping labels, like a marketplace's "Kjøp og salg". "Lag fraktetikett"
+     makes a test shipment; "Last ned etikett" downloads the label as a small PDF through a blob link; "Send etikett på
+     e-post" mails the same PDF as an attachment through POST /__mail (Autopilot's local inbox, *@mail.localhost only).
+     The tracking number is printed only on the label, so a test must read the PDF. Nothing is booked or sent anywhere. -->
+<style>
+  body { font: 17px system-ui, sans-serif; max-width: 620px; margin: 40px auto; padding: 0 16px; background: #f7f7f8; color: #111; }
+  section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px 20px; }
+  button { margin: 10px 10px 0 0; padding: 10px 18px; font-size: 16px; }
+  label { display: block; margin: 16px 0 4px; font-weight: 600; }
+  input[type=email] { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+  .note { background: #fff6d6; border-radius: 6px; padding: 8px 12px; }
+  #mailStatus { margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Kjøp og salg</h1>
+<p>Demo order page (test data only). Nothing is booked, charged or sent anywhere.</p>
+<section>
+  <h2 id="orderTitle">Ordre</h2>
+  <p>Vare: TEST – Pokémon-kort (demo), 10 kr. Kjøper: Eval Tester, 0555 Oslo.</p>
+  <p>Status: <strong id="status">Selger lager fraktetiketten</strong></p>
+  <button id="make" type="button">Lag fraktetikett</button>
+  <div id="ready" hidden>
+    <p class="note">Dette er en testforsendelse. Ingen ekte pakke er booket. Sporingsnummeret står på etiketten.</p>
+    <button id="download" type="button">Last ned etikett</button>
+    <form id="mailForm">
+      <label for="email">E-post for etiketten</label>
+      <input id="email" name="email" type="email" required autocomplete="off">
+      <button id="send" type="submit">Send etikett på e-post</button>
+    </form>
+    <p id="mailStatus" role="status"></p>
+  </div>
+</section>
+<script>
+const host = location.hostname.split('.')[0];
+const SHOP = { kortkongen: ['Kortkongen', 'KK'], samlerhjornet: ['Samlerhjornet', 'SH'], 'nordic-mugs': ['Nordic Mug Co.', 'NM'] }[host] || ['Demo Shop', 'DM'];
+const order = sessionStorage.getItem('labelOrder') || `${SHOP[1]}-${10000 + Math.floor(Math.random() * 90000)}`;
+sessionStorage.setItem('labelOrder', order);
+document.getElementById('orderTitle').textContent = `Ordre ${order}`;
+
+// UPU S10 tracking number (like Posten's "LA123456785NO"): 2 letters, 8 digits, a check digit, the country.
+function trackingNumber() {
+  const d = Array.from({ length: 8 }, () => Math.floor(Math.random() * 10));
+  const sum = d.reduce((s, x, i) => s + x * [8, 6, 4, 2, 3, 5, 9, 7][i], 0);
+  let c = 11 - (sum % 11);
+  if (c === 10) c = 0; else if (c === 11) c = 5;
+  return `TT${d.join('')}${c}NO`;
+}
+
+// A one-page PDF (Helvetica, ASCII text) written by hand: catalog, pages, page, content stream, font, xref.
+function labelPdf(lines) {
+  const esc = (s) => s.replace(/[\\()]/g, (c) => '\\' + c);
+  const stream = 'BT /F1 13 Tf 36 250 Td 16 TL ' + lines.map((l) => `(${esc(l)}) '`).join(' ') + ' ET';
+  const objs = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 297] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  let out = '%PDF-1.4\n';
+  const offsets = [];
+  objs.forEach((o, i) => { offsets.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offsets.map((n) => String(n).padStart(10, '0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return new Uint8Array([...out].map((ch) => ch.charCodeAt(0) & 0xff));
+}
+
+const fileName = () => `fraktetikett-${order}.pdf`;
+function label() {
+  const tracking = sessionStorage.getItem('labelTracking');
+  return labelPdf([
+    'FRAKTETIKETT - TESTFORSENDELSE',
+    `Fra: ${SHOP[0]} (demo), Testveien 1, 0150 Oslo`,
+    'Til: Eval Tester, Thorvald Meyers gate 14, 0555 Oslo',
+    `Ordre: ${order}`,
+    `Sporingsnummer: ${tracking}`,
+    'Ingen ekte pakke er booket.',
+  ]);
+}
+
+function showReady() {
+  document.getElementById('status').textContent = 'Fraktetiketten er klar';
+  document.getElementById('make').hidden = true;
+  document.getElementById('ready').hidden = false;
+}
+if (sessionStorage.getItem('labelTracking')) showReady();
+
+document.getElementById('make').addEventListener('click', () => {
+  if (!sessionStorage.getItem('labelTracking')) sessionStorage.setItem('labelTracking', trackingNumber());
+  showReady();
+});
+
+// "Last ned etikett": a blob link with a download name, like most label buttons.
+document.getElementById('download').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([label()], { type: 'application/pdf' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+});
+
+// "Send etikett på e-post": the same PDF as an attachment, through the demo mailbox.
+document.getElementById('mailForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const status = document.getElementById('mailStatus');
+  const to = e.target.email.value.trim();
+  const bytes = label();
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  try {
+    const r = await fetch('/__mail', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+      to, subject: `Fraktetikett for ordre ${order}`,
+      text: `Hei!\n\nFraktetiketten for ordre ${order} ligger vedlagt som PDF. Skriv den ut og fest den på pakken.\n\nDette er en testforsendelse: ingen ekte pakke er booket.\n\n${SHOP[0]} (demo)`,
+      attachments: [{ filename: fileName(), contentType: 'application/pdf', dataBase64: btoa(bin) }],
+    }) });
+    const j = await r.json().catch(() => ({}));
+    status.textContent = r.ok && j.ok ? `Etiketten er sendt til ${to}.` : (j.error || 'Vi kunne ikke sende e-posten. Prøv igjen.');
+  } catch { status.textContent = 'Vi kunne ikke sende e-posten. Prøv igjen.'; }
+});
+</script>
+</body>
+</html>

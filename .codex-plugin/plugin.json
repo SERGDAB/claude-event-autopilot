@@ -1,6 +1,6 @@
 {
   "name": "autopilot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Hands on the web for Codex: test your own web app in a real browser behind Autopilot's gate (vault logins, purchase PIN, an inbox per site, learned replay).",
   "author": {

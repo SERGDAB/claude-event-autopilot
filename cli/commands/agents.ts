@@ -282,7 +282,7 @@ export const AGENTS: Agent[] = [
       }
       return [mcp, planSkill('claude', path.join(dir, 'skills'), env, mode, opts)];
     },
-    next: 'Restart Claude Code; /mcp lists "autopilot". The plugin (/plugin marketplace add SERGDAB/claude-event-autopilot#v0.1.0) is the preferred route.',
+    next: 'Restart Claude Code; /mcp lists "autopilot". The plugin (/plugin marketplace add SERGDAB/claude-event-autopilot#v0.2.0) is the preferred route.',
   },
   {
     id: 'codex', name: 'Codex',

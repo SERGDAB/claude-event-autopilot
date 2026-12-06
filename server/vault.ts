@@ -213,7 +213,9 @@ function siteMatches(site: string, domain: string | undefined): boolean {
 /** Register every stored value with the redactor so it is masked in events, logs and tool results. */
 export function registerVault(redactor: Redactor) {
   // [checkout] usernames/emails are not secret (they showed as •••• on approval cards); passwords and TOTP stay masked.
-  for (const e of load().values()) if (e.field !== 'totp' && e.field !== 'username' && e.field !== 'email') redactor.add(e.value);
+  // P2 T1: an identity's (buyer_username, buyer_email) neither; its password and mailbox_password stay masked.
+  const plain = (f: string) => f === 'username' || f === 'email' || /_(username|email)$/.test(f);
+  for (const e of load().values()) if (e.field !== 'totp' && !plain(e.field)) redactor.add(e.value);
 }
 
 function hasPlaceholder(v: unknown): boolean {

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export const REQUIRED = ['tsx', '@modelcontextprotocol/sdk', '@anthropic-ai/claude-agent-sdk', '@playwright/mcp', 'playwright-core', 'express', 'multer', 'ws', 'zod', 'commander'];
+export const REQUIRED = ['tsx', '@modelcontextprotocol/sdk', '@anthropic-ai/claude-agent-sdk', '@playwright/mcp', 'playwright-core', 'express', 'multer', 'ws', 'zod', 'commander', 'unpdf']; // P2 T1: + unpdf (server/pdf-text.ts)
 /** Used for the ETA before any install has been timed on this computer (cold npm cache, ~120 packages). */
 export const DEFAULT_INSTALL_SEC = 90;
 
